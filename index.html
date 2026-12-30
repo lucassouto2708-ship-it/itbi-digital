@@ -145,7 +145,7 @@
     textarea { min-height: 80px; resize: vertical; }
     .hint { font-size: 0.75rem; color: var(--gray-400); }
     input.upper, textarea.upper, .upper { text-transform: uppercase; }
-    ::placeholder { color: var(--gray-400); opacity: 0.75; }
+    ::placeholder, .upper::placeholder { color: var(--gray-400); opacity: 0.75; text-transform: none; }
 
     .form-steps { display: flex; margin-bottom: 16px; overflow-x: auto; border-bottom: 1px solid var(--gray-200); }
     .form-step {
@@ -261,13 +261,11 @@
       .form-card { padding: 14px; }
       .steps { grid-template-columns: 1fr; }
       .form-actions { flex-direction: column; }
+      #btnVoltar[style*="hidden"] { display: none; }
       .form-actions > div { flex-wrap: wrap; }
       .form-actions .btn { flex: 1; }
       .filters select, .filters input { width: 100%; max-width: none; flex: none; }
       td > .btn { min-height: 36px; }
-    }
-    @media (max-width: 360px) {
-      .logo span { display: none; }
     }
   </style>
 </head>
@@ -699,6 +697,7 @@
           <option value="guia">Guia Emitida</option>
           <option value="comprovante_pago">Comprovante Pago</option>
           <option value="concluido">Concluído</option>
+          <option value="cancelado">Cancelado</option>
         </select>
         <input type="text" id="filtroCartorioBusca" placeholder="Buscar protocolo ou adquirente..." oninput="renderCartorio()">
       </div>
@@ -758,6 +757,7 @@
           <option value="guia">Guia Emitida</option>
           <option value="comprovante_pago">Comprovante Pago</option>
           <option value="concluido">Concluído</option>
+          <option value="cancelado">Cancelado</option>
         </select>
         <input type="text" id="filtroPrefBusca" placeholder="Buscar protocolo, cartório ou adquirente..." oninput="renderPrefeitura()">
       </div>
@@ -866,8 +866,12 @@
 
     function generateProtocolo() {
       const year = new Date().getFullYear();
-      const num = String(Math.floor(Math.random() * 999999) + 1).padStart(6, '0');
-      return `ITBI-${year}-${num}`;
+      const usados = new Set(loadSolicitacoes().map(s => s.protocolo));
+      let protocolo;
+      do {
+        protocolo = `ITBI-${year}-${String(Math.floor(Math.random() * 999999) + 1).padStart(6, '0')}`;
+      } while (usados.has(protocolo));
+      return protocolo;
     }
 
     // ===================== NAVIGATION =====================
@@ -1004,6 +1008,7 @@
       const docs = ['Contrato ou instrumento da transmissão', 'Matrícula atualizada do imóvel', 'RG/CPF ou CNPJ das partes',
         'Comprovante do CIB', 'Certidão Negativa de Débitos (CND) do contribuinte'];
       docs.push(...(rural ? ['CCIR (INCRA)', 'Comprovante do ITR'] : ['Carnê do IPTU / inscrição imobiliária']));
+      document.getElementById('docsNecessarios').style.display = document.getElementById('tipoImovel').value ? '' : 'none';
       document.getElementById('docsNecessarios').innerHTML =
         `<strong>Documentos para o ITBI — imóvel ${rural ? 'rural' : 'urbano'}:</strong><ul style="margin:6px 0 0 18px">${docs.map(d => `<li>${d}</li>`).join('')}</ul>`;
     }
@@ -1013,20 +1018,23 @@
       return str.replace(/\D/g, '');
     }
 
+    function limparDoc(value) {
+      return value.toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 14);
+    }
+
     function maskCPFCNPJ(value) {
-      const v = onlyNumbers(value);
-      if (v.length <= 11) {
+      const v = limparDoc(value);
+      if (/^\d{0,11}$/.test(v)) {
         return v
           .replace(/(\d{3})(\d)/, '$1.$2')
           .replace(/(\d{3})(\d)/, '$1.$2')
           .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
       }
       return v
-        .replace(/^(\d{2})(\d)/, '$1.$2')
-        .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
-        .replace(/\.(\d{3})(\d)/, '.$1/$2')
-        .replace(/(\d{4})(\d)/, '$1-$2')
-        .slice(0, 18);
+        .replace(/^(\w{2})(\w)/, '$1.$2')
+        .replace(/^(\w{2})\.(\w{3})(\w)/, '$1.$2.$3')
+        .replace(/\.(\w{3})(\w)/, '.$1/$2')
+        .replace(/(\w{4})(\w)/, '$1-$2');
     }
 
     function maskPhone(value) {
@@ -1071,25 +1079,25 @@
     }
 
     function validateCNPJ(cnpj) {
-      cnpj = onlyNumbers(cnpj);
-      if (cnpj.length !== 14 || /^(\d)\1+$/.test(cnpj)) return false;
+      cnpj = limparDoc(cnpj);
+      if (!/^[0-9A-Z]{12}\d{2}$/.test(cnpj) || /^(\d)\1+$/.test(cnpj)) return false;
       const weights1 = [5,4,3,2,9,8,7,6,5,4,3,2];
       const weights2 = [6,5,4,3,2,9,8,7,6,5,4,3,2];
       let sum = 0;
-      for (let i = 0; i < 12; i++) sum += parseInt(cnpj[i]) * weights1[i];
+      for (let i = 0; i < 12; i++) sum += (cnpj.charCodeAt(i) - 48) * weights1[i];
       let rest = sum % 11;
       const d1 = rest < 2 ? 0 : 11 - rest;
       if (d1 !== parseInt(cnpj[12])) return false;
       sum = 0;
-      for (let i = 0; i < 13; i++) sum += parseInt(cnpj[i]) * weights2[i];
+      for (let i = 0; i < 13; i++) sum += (cnpj.charCodeAt(i) - 48) * weights2[i];
       rest = sum % 11;
       const d2 = rest < 2 ? 0 : 11 - rest;
       return d2 === parseInt(cnpj[13]);
     }
 
     function validateCPFCNPJ(value) {
-      const v = onlyNumbers(value);
-      if (v.length === 11) return validateCPF(v);
+      const v = limparDoc(value);
+      if (/^\d{11}$/.test(v)) return validateCPF(v);
       if (v.length === 14) return validateCNPJ(v);
       return false;
     }
@@ -1677,6 +1685,7 @@
       if (!item || !item.certidaoQuitacao) return;
       const c = item.certidaoQuitacao;
       const w = window.open('', '_blank', 'width=700,height=900');
+      if (!w) { toast('Permita pop-ups para abrir a certidão', 'error'); return; }
       w.document.write(`<!DOCTYPE html><html><head><title>Certidão ${c.codigo}</title>
         <style>
           body{font-family:Inter,'Segoe UI',Arial,sans-serif;padding:40px;color:#111;max-width:640px;margin:0 auto}
@@ -1714,7 +1723,8 @@
       if (status) filtered = filtered.filter(s => s.status === status);
       if (busca) filtered = filtered.filter(s =>
         s.protocolo.toLowerCase().includes(busca) ||
-        s.adquirente.toLowerCase().includes(busca)
+        s.adquirente.toLowerCase().includes(busca) ||
+        (s.cib || '').toLowerCase().includes(busca)
       );
 
       const tbody = document.getElementById('tabelaCartorio');
@@ -1747,13 +1757,14 @@
       if (busca) filtered = filtered.filter(s =>
         s.protocolo.toLowerCase().includes(busca) ||
         s.cartorio.toLowerCase().includes(busca) ||
-        s.adquirente.toLowerCase().includes(busca)
+        s.adquirente.toLowerCase().includes(busca) ||
+        (s.cib || '').toLowerCase().includes(busca)
       );
 
       document.getElementById('prefAguardando').textContent = list.filter(s => s.status === 'enviado').length;
       document.getElementById('prefAnalise').textContent = list.filter(s => s.status === 'analise').length;
       document.getElementById('prefGuias').textContent = list.filter(s => s.status === 'guia' || s.status === 'comprovante_pago').length;
-      document.getElementById('prefConcluidas').textContent = list.filter(s => s.status === 'concluido' && new Date(s.updatedAt).toISOString().slice(0, 7) === new Date().toISOString().slice(0, 7)).length;
+      document.getElementById('prefConcluidas').textContent = list.filter(s => s.status === 'concluido' && new Date(s.updatedAt).toLocaleDateString('sv').slice(0, 7) === new Date().toLocaleDateString('sv').slice(0, 7)).length;
 
       const tbody = document.getElementById('tabelaPrefeitura');
       if (!filtered.length) {
@@ -2121,14 +2132,6 @@
           obs,
           enviadoEm: new Date().toISOString()
         };
-        list[idx].documentos = list[idx].documentos || [];
-        list[idx].documentos.push({
-          name: file.name,
-          size: file.size,
-          type: file.type,
-          dataUrl: ev.target.result,
-          tipo: 'comprovante_pagamento'
-        });
         list[idx].status = 'comprovante_pago';
         list[idx].updatedAt = new Date().toISOString();
         list[idx].historico = list[idx].historico || [];
@@ -2508,6 +2511,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Guia de Informações — ${esc(item.protocolo)}</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -2707,6 +2711,14 @@
       color: #94a3b8;
       text-align: center;
       line-height: 1.5;
+    }
+
+    @media screen and (max-width: 600px) {
+      body { padding: 8px; }
+      .page { padding: 16px 12px; }
+      .header { flex-wrap: wrap; }
+      .row { grid-template-columns: 1fr; }
+      .valores { grid-template-columns: 1fr 1fr; }
     }
 
     @media print {
@@ -2919,6 +2931,8 @@
     document.getElementById('modal').addEventListener('click', e => {
       if (e.target.id === 'modal') closeModal();
     });
+
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
     // ===================== TOAST =====================
     function toast(msg, type = '') {
