@@ -180,7 +180,9 @@
     .status-enviado, .status-calculado { background: var(--info-bg); color: var(--info-text); border-color: var(--info-line); }
     .status-analise, .status-docs-enc { background: var(--warning-bg); color: var(--warning); border-color: var(--warning-line); }
     .status-docs { background: var(--docs-bg); color: var(--docs-text); border-color: var(--docs-line); }
-    .status-guia, .status-comprovante, .status-concluido { background: var(--success-bg); color: var(--success); border-color: var(--success-line); }
+    .status-guia { background: #F1EDF9; color: #5B3E96; border-color: #D5C8EE; }
+    .status-comprovante { background: var(--warning-bg); color: var(--warning); border-color: var(--warning-line); }
+    .status-concluido { background: var(--success-bg); color: var(--success); border-color: var(--success-line); }
     .status-cancelado { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-line); }
 
     .success-box { background: var(--success-bg); border: 1px solid var(--success-line); border-radius: var(--radius); padding: 24px; text-align: center; margin-top: 16px; }
@@ -195,7 +197,9 @@
     td { padding: 8px 12px; border-bottom: 1px solid var(--gray-200); vertical-align: middle; }
     tr:last-child td { border-bottom: none; }
     tbody tr:hover td { background: var(--primary-light); }
-    td > strong:only-child { white-space: nowrap; }
+    #tabelaConsultaProtocolos strong, #tabelaCartorio strong, #tabelaPrefeitura strong { white-space: nowrap; }
+    #view-prefeitura table, #view-consultar table { min-width: 900px; }
+    #view-cartorio table, #view-cartorios table { min-width: 760px; }
     #tabelaConsultaProtocolos td:first-child, #tabelaCartorio td:first-child, #tabelaPrefeitura td:first-child { font-family: var(--mono); font-size: 0.8rem; }
     #view-consultar :is(th, td):nth-child(4), #view-cartorio :is(th, td):nth-child(3), #view-prefeitura :is(th, td):nth-child(4) { text-align: right; white-space: nowrap; }
     td[colspan] { text-align: left !important; white-space: normal !important; font-family: inherit !important; }
@@ -229,6 +233,8 @@
     .modal-close { background: none; border: none; font-size: 1.5rem; color: var(--gray-500); cursor: pointer; min-width: 32px; min-height: 32px; }
     .modal-body { padding: 16px 20px; overflow-y: auto; }
     .modal-body > .form-card:first-child { border: none; padding: 0; }
+    .modal .det-prot { display: none; }
+    .sem-comprovante .bloco-comprovante { display: none; }
     .modal-footer { padding: 12px 20px; border-top: 1px solid var(--gray-200); display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
 
     .toast-container { position: fixed; bottom: 16px; right: 16px; left: 16px; z-index: 300; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; }
@@ -385,8 +391,9 @@
                 <span class="hint">Opcional. <a href="#" onclick="navigate('cartorios');return false;" style="color:var(--primary-text)">Cadastrar cartório</a></span>
               </div>
               <div class="field">
-                <label id="labelCartorioNome">Nome / Identificação</label>
+                <label id="labelCartorioNome">Nome / Identificação <span class="req">*</span></label>
                 <input type="text" id="cartorio" class="upper" placeholder="SEU NOME OU NOME DO CARTÓRIO">
+                <span class="error-msg">Informe o nome</span>
               </div>
               <div class="field">
                 <label>E-mail para retorno <span class="req">*</span></label>
@@ -579,6 +586,8 @@
         </div>
       </div>
 
+      <div id="consultaResultado" style="margin-top:16px"></div>
+
       <div class="panel-header" style="margin-top:28px;margin-bottom:12px">
         <div>
           <h2 style="font-size:1.1rem">Protocolos existentes</h2>
@@ -601,7 +610,6 @@
           <tbody id="tabelaConsultaProtocolos"></tbody>
         </table>
       </div>
-      <div id="consultaResultado" style="margin-top:24px"></div>
     </section>
 
     <!-- ========== CADASTRO DE CARTÓRIOS ========== -->
@@ -614,7 +622,7 @@
       </div>
 
       <div class="form-card">
-        <div class="form-section-title">➕ Novo Cartório</div>
+        <div class="form-section-title">Novo Cartório</div>
         <form id="formCartorio" onsubmit="return salvarCartorio(event)">
           <div class="grid">
             <div class="field">
@@ -979,7 +987,7 @@
       const wrap = document.getElementById('wrapCartorioSelect');
       const label = document.getElementById('labelCartorioNome');
       if (wrap) wrap.style.display = tipo === 'cartorio' ? 'flex' : 'none';
-      if (label) label.textContent = tipo === 'cartorio' ? 'Nome do Cartório' : 'Nome do Contribuinte / Solicitante';
+      if (label) label.innerHTML = (tipo === 'cartorio' ? 'Nome do Cartório' : 'Nome do Contribuinte / Solicitante') + ' <span class="req">*</span>';
       if (tipo === 'contribuinte') {
         const sel = document.getElementById('cartorioSelect');
         if (sel) sel.value = '';
@@ -1446,7 +1454,7 @@
       if (!filtered.length) {
         const msg = getRole() === 'prefeitura'
           ? (loadSolicitacoes().length ? 'Nenhum protocolo encontrado com essa pesquisa.' : 'Nenhum protocolo cadastrado ainda.')
-          : (list.length ? 'Nenhum protocolo encontrado com essa pesquisa.' : 'Nenhuma solicitação sua ainda. Use “Solicitar ITBI” para criar a primeira.');
+          : (list.length ? 'Nenhum protocolo encontrado com essa pesquisa.' : 'Nenhuma solicitação ainda. Use “Solicitar ITBI” para criar a primeira.');
         tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state">${msg}</div></td></tr>`;
         return;
       }
@@ -1497,14 +1505,10 @@
 
       const item = list.find(s => s.protocolo.toUpperCase() === prot);
       if (!item) {
-        // Se existir no sistema mas não for do usuário
-        const existeOutro = loadSolicitacoes().find(s => s.protocolo.toUpperCase() === prot);
         renderListaProtocolos();
         container.innerHTML = `
           <div class="info-box" style="background:var(--danger-bg);border-color:var(--danger-line);color:var(--danger)">
-            ${existeOutro && getRole() !== 'prefeitura'
-              ? 'Protocolo encontrado, mas pertence a outro solicitante. Você só pode ver as suas solicitações.'
-              : 'Protocolo não encontrado. Veja a lista das suas solicitações abaixo.'}
+            Protocolo não encontrado. Confira o número na lista abaixo.
           </div>
         `;
         return;
@@ -1545,7 +1549,7 @@
       return `
         <div class="form-card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px">
-            <div>
+            <div class="det-prot">
               <div style="font-size:0.8rem;color:var(--gray-500)">Protocolo</div>
               <div style="font-size:1.4rem;font-weight:800;color:var(--primary-text)">${item.protocolo}</div>
             </div>
@@ -1565,7 +1569,7 @@
             <div class="detail-item"><div class="label">Valor a Tributar</div><div class="value highlight">${formatMoney(item.baseCalculo)}</div></div>
             <div class="detail-item"><div class="label">ITBI</div><div class="value highlight">${formatMoney(item.valorITBI)}</div></div>
           </div>
-          <h4 style="margin:20px 0 12px;font-size:0.95rem">Histórico</h4>
+          <!--acoes--><h4 style="margin:20px 0 12px;font-size:0.95rem">Histórico</h4>
           <div class="timeline">${timeline}</div>
           <h4 style="margin:16px 0 8px;font-size:0.95rem">Documentos (${(item.documentos || []).length})</h4>
           ${(item.documentos && item.documentos.length) ? `
@@ -1583,14 +1587,14 @@
             </div>
           ` : '<p style="color:var(--gray-400);font-size:0.9rem">Nenhum documento anexado.</p>'}
           ${item.docsSolicitados ? `
-            <div style="margin-top:20px;padding:16px;background:var(--docs-bg);border-radius:10px;border:1px solid var(--docs-line)">
+            <div style="margin-top:20px;padding:16px;background:var(--docs-bg);border-radius:6px;border:1px solid var(--docs-line)">
               <strong style="color:var(--docs-text)">Documentos solicitados pela Prefeitura</strong>
-              <div style="font-size:0.9rem;margin:10px 0;padding:12px;background:var(--surface);border-radius:8px;white-space:pre-wrap;color:var(--gray-700)">${item.docsSolicitados}</div>
+              <div style="font-size:0.9rem;margin:10px 0;padding:12px;background:var(--surface);border-radius:6px;white-space:pre-wrap;color:var(--gray-700)">${item.docsSolicitados}</div>
               ${item.docsSolicitadosEm ? `<div style="font-size:0.75rem;color:var(--gray-400)">Solicitado em ${new Date(item.docsSolicitadosEm).toLocaleString('pt-BR')}</div>` : ''}
             </div>
           ` : ''}
           ${item.status === 'docs' && getRole() !== 'prefeitura' ? `
-            <div style="margin-top:16px;padding:16px;background:var(--warning-bg);border-radius:10px;border:1px solid var(--warning-line)">
+            <div style="margin-top:16px;padding:16px;background:var(--warning-bg);border-radius:6px;border:1px solid var(--warning-line)">
               <strong>Enviar documentos solicitados</strong>
               <p style="font-size:0.85rem;margin:8px 0 12px;color:var(--gray-600)">Anexe os documentos pedidos pela Prefeitura e clique em enviar. O status passará para <strong>Doc. Encaminhado</strong>.</p>
               <input type="file" id="extraDocs_${item.id}" multiple accept=".pdf,.jpg,.jpeg,.png" style="margin-bottom:10px">
@@ -1598,13 +1602,13 @@
             </div>
           ` : ''}
           ${item.status === 'docs_encaminhado' ? `
-            <div style="margin-top:16px;padding:14px;background:var(--warning-bg);border-radius:10px;border:1px solid var(--warning-line)">
+            <div style="margin-top:16px;padding:14px;background:var(--warning-bg);border-radius:6px;border:1px solid var(--warning-line)">
               <strong style="color:var(--warning)">Documentos encaminhados</strong>
               <p style="font-size:0.85rem;margin:6px 0 0;color:var(--gray-600)">Aguardando análise da Prefeitura.</p>
             </div>
           ` : ''}
           ${item.guiaInformacoes ? `
-            <div style="margin-top:24px;padding:20px;background:var(--info-bg);border:2px solid var(--info-line);border-radius:12px">
+            <div style="margin-top:24px;padding:20px;background:var(--info-bg);border:1px solid var(--info-line);border-radius:6px">
               <div style="font-size:0.75rem;font-weight:700;color:var(--info-text);letter-spacing:0.04em;margin-bottom:8px">GUIA DE INFORMAÇÕES — ITBI</div>
               <div class="detail-grid" style="margin-bottom:12px">
                 <div class="detail-item"><div class="label">Valor Declarado</div><div class="value">${formatMoney(item.guiaInformacoes.valorDeclarado)}</div></div>
@@ -1616,7 +1620,7 @@
             </div>
           ` : ''}
           ${item.comprovantePagamento ? `
-            <div style="margin-top:20px;padding:16px;background:var(--success-bg);border:2px solid var(--success);border-radius:12px">
+            <div class="bloco-comprovante" style="margin-top:20px;padding:16px;background:var(--success-bg);border:1px solid var(--success);border-radius:6px">
               <div style="font-size:0.75rem;font-weight:700;color:var(--success);letter-spacing:0.04em;margin-bottom:8px">COMPROVANTE DE PAGAMENTO</div>
               <div class="file-item" style="border-color:var(--success);background:var(--surface)">
                 <div class="file-icon" style="background:var(--success-bg);color:var(--success)">DOC</div>
@@ -1630,7 +1634,7 @@
             </div>
           ` : ''}
           ${(item.status === 'guia' || item.status === 'calculado') && !item.comprovantePagamento && getRole() !== 'prefeitura' ? `
-            <div style="margin-top:20px;padding:16px;background:var(--warning-bg);border-radius:10px;border:1px solid var(--warning-line)">
+            <div style="margin-top:20px;padding:16px;background:var(--warning-bg);border-radius:6px;border:1px solid var(--warning-line)">
               <strong>Guia disponível para pagamento</strong>
               <p style="font-size:0.85rem;margin:8px 0 12px;color:var(--gray-600)">
                 Baixe a guia, efetue o pagamento e anexe o <strong>comprovante</strong> abaixo para a Prefeitura concluir a quitação.
@@ -1647,18 +1651,18 @@
             </div>
           ` : ''}
           ${item.certidaoQuitacao ? `
-            <div style="margin-top:24px;padding:20px;background:var(--success-bg);border:2px solid var(--success);border-radius:12px">
+            <div style="margin-top:24px;padding:20px;background:var(--success-bg);border:1px solid var(--success);border-radius:6px">
               <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px">
                 <div style="flex:1;min-width:220px">
                   <div style="font-size:0.75rem;font-weight:700;color:var(--success);letter-spacing:0.04em;margin-bottom:8px">CERTIDÃO DE QUITAÇÃO DE ITBI</div>
                   <div style="font-size:0.85rem;font-weight:600;margin-bottom:4px">Código: ${item.certidaoQuitacao.codigo}</div>
                   <div style="font-size:0.8rem;color:var(--gray-600);margin-bottom:10px">Emitida em ${new Date(item.certidaoQuitacao.emitidaEm).toLocaleString('pt-BR')}</div>
                   <div style="font-size:0.8rem;font-weight:700;margin-bottom:4px">DADOS DO PAGAMENTO:</div>
-                  <div style="font-size:0.85rem;white-space:pre-wrap;background:var(--surface);padding:10px;border-radius:8px;border:1px solid var(--success-line)">${item.certidaoQuitacao.dadosPagamento}</div>
+                  <div style="font-size:0.85rem;white-space:pre-wrap;background:var(--surface);padding:10px;border-radius:6px;border:1px solid var(--success-line)">${item.certidaoQuitacao.dadosPagamento}</div>
                   <button class="btn btn-sm btn-outline" style="margin-top:12px" onclick="imprimirCertidao('${item.id}')">Imprimir / Salvar certidão</button>
                 </div>
                 <div style="text-align:center">
-                  <img src="${item.certidaoQuitacao.qrUrl}" alt="QR Code Certidão" width="160" height="160" style="border:4px solid white;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.1)">
+                  <img src="${item.certidaoQuitacao.qrUrl}" alt="QR Code Certidão" width="160" height="160" style="border:4px solid white;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,0.1)">
                   <div style="font-size:0.7rem;color:var(--gray-500);margin-top:6px">QR Code de verificação</div>
                 </div>
               </div>
@@ -1675,8 +1679,9 @@
       const w = window.open('', '_blank', 'width=700,height=900');
       w.document.write(`<!DOCTYPE html><html><head><title>Certidão ${c.codigo}</title>
         <style>
-          body{font-family:Arial,sans-serif;padding:40px;color:#111;max-width:640px;margin:0 auto}
-          h1{font-size:18px;text-align:center;margin-bottom:4px}
+          body{font-family:Inter,'Segoe UI',Arial,sans-serif;padding:40px;color:#111;max-width:640px;margin:0 auto}
+          h1{font-size:18px;text-align:center;margin-bottom:4px;color:#1E4E8C}
+          button{font:600 14px inherit;padding:10px 20px;border:0;border-radius:6px;background:#1E4E8C;color:#fff;cursor:pointer}
           .sub{text-align:center;font-size:12px;color:#555;margin-bottom:24px}
           pre{white-space:pre-wrap;font-size:13px;line-height:1.5;background:#f8fafc;padding:16px;border:1px solid #e2e8f0;border-radius:8px}
           .qr{text-align:center;margin-top:24px}
@@ -1686,7 +1691,7 @@
         </style></head><body>
         <h1>CERTIDÃO DE QUITAÇÃO DE ITBI</h1>
         <div class="sub">ITBI Digital — Integração Cartório × Prefeitura</div>
-        <pre>${c.texto.replace(/</g,'&lt;')}</pre>
+        <pre>${c.texto.replace(/^CERTID.*\n/, '').replace(/^[=-]+\n?/gm, '').replace(/</g,'&lt;')}</pre>
         <div class="qr"><img src="${c.qrUrl}" width="180" height="180"><br>Código: ${c.codigo}</div>
         <div class="foot">Documento gerado eletronicamente. Válido mediante conferência do QR Code.</div>
         <div style="text-align:center;margin-top:20px"><button onclick="window.print()">Imprimir</button></div>
@@ -1778,7 +1783,7 @@
       const list = loadSolicitacoes();
       document.getElementById('statTotal').textContent = list.length;
       document.getElementById('statAnalise').textContent = list.filter(s => s.status === 'analise' || s.status === 'enviado').length;
-      document.getElementById('statGuias').textContent = list.filter(s => s.status === 'guia').length;
+      document.getElementById('statGuias').textContent = list.filter(s => s.status === 'guia' || s.status === 'comprovante_pago').length;
       document.getElementById('statConcluidas').textContent = list.filter(s => s.status === 'concluido').length;
     }
 
@@ -1791,6 +1796,7 @@
       }
       prepareDocsCache(item);
       document.getElementById('modalTitle').textContent = item.protocolo;
+      document.getElementById('modalBody').classList.remove('sem-comprovante');
       document.getElementById('modalBody').innerHTML = renderDetalhe(item, false);
       document.getElementById('modalFooter').innerHTML = `<button class="btn btn-secondary" onclick="closeModal()">Fechar</button>`;
       document.getElementById('modal').classList.add('open');
@@ -1928,15 +1934,6 @@
       let extraHtml = '';
       if (item.status === 'enviado' || item.status === 'analise' || item.status === 'docs' || item.status === 'docs_encaminhado') {
         extraHtml = `
-          <div class="form-card" style="margin-top:16px;border-color:var(--docs-line);background:var(--docs-bg)">
-            <div class="form-section-title" style="color:var(--docs-text)">Solicitar documentos ao cartório/contribuinte</div>
-            <div class="field">
-              <label>Quais documentos devem ser enviados? <span class="req">*</span></label>
-              <textarea id="docsPedido" class="upper" placeholder="EX.: 1) CÓPIA DA MATRÍCULA ATUALIZADA&#10;2) CONTRATO DE COMPRA E VENDA ASSINADO&#10;3) DOCUMENTO DE IDENTIDADE DAS PARTES" style="min-height:100px">${item.docsSolicitados || ''}</textarea>
-              <span class="hint">Descreva claramente os documentos. O solicitante verá este texto na área dele.</span>
-            </div>
-            <button type="button" class="btn btn-secondary" style="margin-top:8px" onclick="solicitarDocumentos('${id}')">Solicitar Documentos</button>
-          </div>
           <div class="form-card" style="margin-top:16px">
             <div class="form-section-title">Ações da Prefeitura — Cálculo da Guia</div>
             <div class="grid">
@@ -1957,13 +1954,13 @@
             <div style="margin-top:16px">
               <button type="button" class="btn btn-primary" onclick="calcularGuiaPreview('${id}')">CALCULAR GUIA</button>
             </div>
-            <div id="resultadoCalculoGuia" style="display:none;margin-top:18px;padding:18px;background:var(--info-bg);border:2px solid var(--info-line);border-radius:12px">
+            <div id="resultadoCalculoGuia" style="display:none;margin-top:18px;padding:18px;background:var(--info-bg);border:1px solid var(--info-line);border-radius:6px">
               <div style="font-size:0.75rem;font-weight:700;color:var(--info-text);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:8px">Valor da Guia (ITBI)</div>
               <div id="valorGuiaCalculado" style="font-size:1.75rem;font-weight:800;color:var(--primary-text);letter-spacing:-0.02em">R$ 0,00</div>
               <div id="detalheCalculoGuia" style="font-size:0.85rem;color:var(--gray-500);margin-top:6px"></div>
             </div>
             <div id="blocoAnexoGuia" style="display:none;margin-top:18px;padding-top:16px;border-top:1px solid var(--gray-100)">
-              <div style="padding:16px;background:var(--warning-bg);border:1px solid var(--warning-line);border-radius:10px;margin-bottom:16px">
+              <div style="padding:16px;background:var(--warning-bg);border:1px solid var(--warning-line);border-radius:6px;margin-bottom:16px">
                 <div class="field">
                   <label>O contribuinte apresentou a Certidão Negativa de Débitos (CND)? <span class="req">*</span></label>
                   <select id="cndResposta" onchange="onCndChange()">
@@ -1991,6 +1988,15 @@
                 <button type="button" class="btn btn-success" onclick="calcularEEmitir('${id}')">GERAR GUIA DE INFORMAÇÃO / ENVIAR</button>
               </div>
             </div>
+          </div>
+          <div class="form-card" style="margin-top:16px">
+            <div class="form-section-title" style="color:var(--docs-text)">Solicitar documentos ao cartório/contribuinte</div>
+            <div class="field">
+              <label>Quais documentos devem ser enviados? <span class="req">*</span></label>
+              <textarea id="docsPedido" class="upper" placeholder="EX.: 1) CÓPIA DA MATRÍCULA ATUALIZADA&#10;2) CONTRATO DE COMPRA E VENDA ASSINADO&#10;3) DOCUMENTO DE IDENTIDADE DAS PARTES" style="min-height:100px">${item.docsSolicitados || ''}</textarea>
+              <span class="hint">Descreva claramente os documentos. O solicitante verá este texto na área dele.</span>
+            </div>
+            <button type="button" class="btn btn-secondary" style="margin-top:8px" onclick="solicitarDocumentos('${id}')">Solicitar Documentos</button>
           </div>
         `;
       }
@@ -2021,14 +2027,14 @@
                 </div>
                 ${item.comprovantePagamento.dataUrl ? `<button class="btn btn-sm btn-outline" onclick="downloadComprovante('${item.id}')">Baixar comprovante</button>` : ''}
               </div>
-              ${item.comprovantePagamento.obs ? `<div style="font-size:0.85rem;margin-bottom:12px;padding:10px;background:var(--surface);border-radius:8px"><strong>Obs. do pagamento:</strong> ${item.comprovantePagamento.obs}</div>` : ''}
+              ${item.comprovantePagamento.obs ? `<div style="font-size:0.85rem;margin-bottom:12px;padding:10px;background:var(--surface);border-radius:6px"><strong>Obs. do pagamento:</strong> ${item.comprovantePagamento.obs}</div>` : ''}
               <div class="field">
                 <label>Observação da Prefeitura (opcional)</label>
                 <textarea id="dadosPagamento" class="upper" placeholder="CONFIRMAÇÃO INTERNA, SE NECESSÁRIO..." style="min-height:70px"></textarea>
               </div>
             ` : ''}
             ${jaQuitado ? `
-              <div style="padding:14px;background:var(--surface);border-radius:8px;border:1px solid var(--success-line)">
+              <div style="padding:14px;background:var(--surface);border-radius:6px;border:1px solid var(--success-line)">
                 <div style="font-size:0.75rem;color:var(--success);font-weight:700;margin-bottom:6px">CERTIDÃO JÁ EMITIDA</div>
                 <div style="font-size:0.9rem;white-space:pre-wrap">${jaQuitado.dadosPagamento || jaQuitado.codigo}</div>
               </div>
@@ -2037,9 +2043,9 @@
         `;
       }
 
+      document.getElementById('modalBody').classList.toggle('sem-comprovante', !!item.comprovantePagamento && !item.certidaoQuitacao && item.status !== 'concluido' && item.status !== 'cancelado');
       document.getElementById('modalBody').innerHTML = `
-        ${renderDetalhe(item, false)}
-        ${extraHtml}
+        ${renderDetalhe(item, false).replace('<!--acoes-->', () => extraHtml)}
       `;
 
       const actions = [];
@@ -2058,6 +2064,10 @@
       actions.push(`<button class="btn btn-secondary" onclick="closeModal()">Fechar</button>`);
       document.getElementById('modalFooter').innerHTML = actions.join('');
       document.getElementById('modal').classList.add('open');
+      ['modalBase', 'modalAliquota'].forEach(campo => document.getElementById(campo)?.addEventListener('input', () => {
+        document.getElementById('resultadoCalculoGuia').style.display = 'none';
+        document.getElementById('blocoAnexoGuia').style.display = 'none';
+      }));
       const modalBaseEl = document.getElementById('modalBase');
       if (modalBaseEl) {
         modalBaseEl.addEventListener('input', e => { e.target.value = maskMoney(e.target.value); });
@@ -2913,6 +2923,7 @@
     // ===================== TOAST =====================
     function toast(msg, type = '') {
       const container = document.getElementById('toasts');
+      if ([...container.children].some(t => t.textContent === msg)) return;
       const el = document.createElement('div');
       el.className = 'toast ' + type;
       el.textContent = msg;
