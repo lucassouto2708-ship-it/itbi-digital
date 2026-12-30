@@ -1,0 +1,2920 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="color-scheme" content="light">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ITBI Digital — Integração Cartório × Prefeitura</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: light-dark(#F5F6F8, #15181D);
+      --surface: light-dark(#FFFFFF, #1D2128);
+      --primary: light-dark(#1E4E8C, #2D67AD);
+      --primary-dark: light-dark(#173D6E, #25568F);
+      --primary-text: light-dark(#1E4E8C, #92BBF0);
+      --primary-light: light-dark(#EAF2FF, #1F2D43);
+      --header: light-dark(#17365F, #101D31);
+      --accent: var(--primary);
+      --success: light-dark(#127049, #5CCB9C);
+      --success-bg: light-dark(#E9F6F0, #16291F);
+      --success-line: light-dark(#B5DECB, #2E5C46);
+      --warning: light-dark(#8A5A0B, #E3B354);
+      --warning-bg: light-dark(#FDF6E7, #2C2414);
+      --warning-line: light-dark(#EBD29A, #63502A);
+      --danger: light-dark(#B23527, #F28B7F);
+      --danger-bg: light-dark(#FCEDEB, #311B19);
+      --danger-line: light-dark(#F0C2BD, #6C332D);
+      --info-text: light-dark(#1E4E8C, #92BBF0);
+      --info-bg: light-dark(#EEF4FD, #1B2739);
+      --info-line: light-dark(#B9CEEC, #355078);
+      --docs-text: light-dark(#8E2F63, #EBA0C6);
+      --docs-bg: light-dark(#FAEFF5, #2D1C26);
+      --docs-line: light-dark(#E8C3D7, #65354F);
+      --gray-50: light-dark(#F5F6F8, #171A20);
+      --gray-100: light-dark(#EEF0F3, #262B34);
+      --gray-200: light-dark(#E2E5E9, #313742);
+      --gray-300: light-dark(#C9CED6, #47505E);
+      --gray-400: light-dark(#667080, #939CAA);
+      --gray-500: light-dark(#5B6472, #A3ACBA);
+      --gray-600: light-dark(#4B5563, #B9C1CD);
+      --gray-700: light-dark(#374151, #D3D8E0);
+      --gray-800: light-dark(#1F2937, #E6E9EE);
+      --gray-900: light-dark(#111827, #F3F5F8);
+      --radius: 8px;
+      --shadow: none;
+      --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      background: var(--bg);
+      color: var(--gray-800);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    a { color: var(--primary-text); }
+    :focus-visible { outline: 2px solid var(--primary-text); outline-offset: 2px; }
+    svg.ico { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+    /* Cabeçalho e navegação */
+    .header {
+      background: var(--header); color: #fff; padding: 0 24px; height: 56px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; white-space: nowrap; }
+    .logo-icon { display: flex; }
+    .logo-icon svg.ico { width: 22px; height: 22px; }
+    .nav { display: flex; gap: 2px; align-self: stretch; }
+    .nav-btn {
+      background: none; border: none; border-bottom: 3px solid transparent; border-top: 3px solid transparent;
+      color: rgba(255,255,255,0.78); padding: 0 12px; font: inherit; font-size: 0.875rem; font-weight: 500; cursor: pointer;
+    }
+    .nav-btn:hover { color: #fff; background: rgba(255,255,255,0.07); }
+    .nav-btn.active { color: #fff; border-bottom-color: #fff; font-weight: 600; }
+    .header-right { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .main { max-width: 1280px; margin: 0 auto; padding: 24px 24px 48px; }
+
+    /* Início */
+    .hero { padding: 0 0 20px; margin-bottom: 20px; border-bottom: 1px solid var(--gray-200); }
+    .hero h1 { font-size: 1.625rem; font-weight: 700; color: var(--gray-900); letter-spacing: -0.02em; margin-bottom: 4px; }
+    .hero p { color: var(--gray-500); max-width: 640px; margin-bottom: 16px; }
+    .hero-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .steps, .stats {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; margin-bottom: 20px;
+      background: var(--gray-200); border: 1px solid var(--gray-200); border-radius: var(--radius); overflow: hidden;
+    }
+    .step-card, .stat-card { background: var(--surface); padding: 14px 16px; }
+    .step-num { font-family: var(--mono); font-size: 0.75rem; color: var(--primary-text); font-weight: 600; margin-bottom: 4px; }
+    .step-card h3 { font-size: 0.875rem; font-weight: 600; margin-bottom: 2px; }
+    .step-card p { font-size: 0.8rem; color: var(--gray-500); }
+    .stat-card .stat-label { font-size: 0.78rem; color: var(--gray-500); font-weight: 500; }
+    .stat-card .stat-value { font-size: 1.375rem; font-weight: 700; color: var(--gray-900); font-variant-numeric: tabular-nums; }
+    .stat-card .stat-sub { font-size: 0.75rem; color: var(--gray-400); }
+
+    /* Botões */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 6px 14px;
+      border-radius: 6px; border: 1px solid transparent; font: inherit; font-weight: 600; font-size: 0.85rem; cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { background: var(--surface); color: var(--gray-700); border-color: var(--gray-300); }
+    .btn-secondary:hover { background: var(--gray-100); }
+    .btn-success { background: light-dark(#127049, #1F7A55); color: #fff; }
+    .btn-success:hover { filter: brightness(1.1); }
+    .btn-outline { background: transparent; border-color: var(--primary-text); color: var(--primary-text); }
+    .btn-outline:hover { background: var(--primary-light); }
+    .btn-sm { min-height: 30px; padding: 4px 10px; font-size: 0.8rem; white-space: nowrap; }
+    .btn-lg { min-height: 40px; padding: 8px 18px; font-size: 0.875rem; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Páginas */
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .panel-header { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+    .panel-header h2 { font-size: 1.5rem; font-weight: 700; color: var(--gray-900); letter-spacing: -0.02em; }
+    .panel-header p { color: var(--gray-500); font-size: 0.875rem; }
+
+    /* Formulários */
+    .form-card { background: var(--surface); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+    .form-section-title { font-size: 1rem; font-weight: 600; color: var(--gray-900); margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--gray-200); }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .field.full { grid-column: 1 / -1; }
+    label { font-size: 0.8rem; font-weight: 500; color: var(--gray-700); }
+    label .req { color: var(--danger); margin-left: 2px; }
+    input, select, textarea {
+      min-height: 36px; max-width: 100%; padding: 7px 10px; border: 1px solid var(--gray-300); border-radius: 6px;
+      font: inherit; color: var(--gray-800); background: var(--surface);
+    }
+    input[type="checkbox"] { min-height: 0; }
+    input[type="file"] { font-size: 0.8rem; }
+    input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary-text); outline-offset: -1px; border-color: transparent; }
+    input[readonly] { color: var(--gray-500); }
+    input.error, select.error, textarea.error { border-color: var(--danger); }
+    .error-msg { font-size: 0.75rem; color: var(--danger); display: none; }
+    .field.has-error .error-msg { display: block; }
+    textarea { min-height: 80px; resize: vertical; }
+    .hint { font-size: 0.75rem; color: var(--gray-400); }
+    input.upper, textarea.upper, .upper { text-transform: uppercase; }
+    ::placeholder { color: var(--gray-400); opacity: 0.75; }
+
+    .form-steps { display: flex; margin-bottom: 16px; overflow-x: auto; border-bottom: 1px solid var(--gray-200); }
+    .form-step {
+      flex: 1; min-width: 110px; padding: 8px 10px; white-space: nowrap; cursor: pointer;
+      font-size: 0.8rem; font-weight: 500; color: var(--gray-500); border-bottom: 3px solid transparent;
+    }
+    .form-step.active { color: var(--primary-text); border-bottom-color: var(--primary-text); font-weight: 600; }
+    .form-step.done { color: var(--success); border-bottom-color: var(--success-line); }
+    .form-step-num { font-family: var(--mono); margin-right: 4px; }
+    .form-step.done .form-step-num::after { content: " ✓"; }
+    .form-step-content { display: none; }
+    .form-step-content.active { display: block; }
+    .form-actions { display: flex; justify-content: space-between; gap: 8px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--gray-200); }
+
+    /* Anexos */
+    .upload-area { border: 1px dashed var(--gray-300); border-radius: var(--radius); padding: 20px; text-align: center; background: var(--gray-50); cursor: pointer; }
+    .upload-area:hover, .upload-area.dragover { border-color: var(--primary-text); background: var(--primary-light); }
+    .upload-area p { color: var(--gray-500); margin-top: 4px; }
+    .upload-area svg.ico { width: 24px; height: 24px; color: var(--gray-500); }
+    .file-list { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+    .file-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--surface); border: 1px solid var(--gray-200); border-radius: 6px; font-size: 0.85rem; }
+    .file-item > div:nth-child(2) { min-width: 0; overflow-wrap: anywhere; flex: 1; }
+    .file-item .file-icon {
+      width: 32px; height: 32px; flex-shrink: 0; border-radius: 4px; background: var(--primary-light); color: var(--primary-text);
+      display: flex; align-items: center; justify-content: center; font: 600 0.7rem var(--mono);
+    }
+    .file-item .remove-file { margin-left: auto; background: none; border: none; color: var(--danger); cursor: pointer; font-size: 1.2rem; min-width: 32px; min-height: 32px; }
+
+    /* Situação */
+    .status { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; white-space: nowrap; border: 1px solid transparent; }
+    .status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .status-enviado, .status-calculado { background: var(--info-bg); color: var(--info-text); border-color: var(--info-line); }
+    .status-analise, .status-docs-enc { background: var(--warning-bg); color: var(--warning); border-color: var(--warning-line); }
+    .status-docs { background: var(--docs-bg); color: var(--docs-text); border-color: var(--docs-line); }
+    .status-guia, .status-comprovante, .status-concluido { background: var(--success-bg); color: var(--success); border-color: var(--success-line); }
+    .status-cancelado { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-line); }
+
+    .success-box { background: var(--success-bg); border: 1px solid var(--success-line); border-radius: var(--radius); padding: 24px; text-align: center; margin-top: 16px; }
+    .success-box > svg.ico { width: 32px; height: 32px; color: var(--success); }
+    .success-box .protocol { font: 700 1.375rem var(--mono); color: var(--primary-text); margin: 8px 0; overflow-wrap: anywhere; }
+    .info-box { background: var(--info-bg); border: 1px solid var(--info-line); border-radius: 6px; padding: 12px 14px; font-size: 0.85rem; color: var(--gray-700); margin-top: 12px; }
+
+    /* Tabelas */
+    .table-wrap { background: var(--surface); border: 1px solid var(--gray-200); border-radius: var(--radius); overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; font-variant-numeric: tabular-nums; }
+    th { background: var(--gray-100); text-align: left; padding: 8px 12px; font-weight: 600; color: var(--gray-600); font-size: 0.75rem; white-space: nowrap; border-bottom: 1px solid var(--gray-200); }
+    td { padding: 8px 12px; border-bottom: 1px solid var(--gray-200); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: var(--primary-light); }
+    td > strong:only-child { white-space: nowrap; }
+    #tabelaConsultaProtocolos td:first-child, #tabelaCartorio td:first-child, #tabelaPrefeitura td:first-child { font-family: var(--mono); font-size: 0.8rem; }
+    #view-consultar :is(th, td):nth-child(4), #view-cartorio :is(th, td):nth-child(3), #view-prefeitura :is(th, td):nth-child(4) { text-align: right; white-space: nowrap; }
+    td[colspan] { text-align: left !important; white-space: normal !important; font-family: inherit !important; }
+    .empty-state { text-align: center; padding: 28px 12px; color: var(--gray-500); }
+
+    .filters { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
+    .filters input { flex: 1; min-width: 200px; max-width: 360px; }
+
+    /* Detalhe */
+    .detail-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0 16px; margin-bottom: 16px; }
+    .detail-item { padding: 8px 0; border-bottom: 1px solid var(--gray-200); min-width: 0; }
+    .detail-item .label { font-size: 0.72rem; color: var(--gray-500); font-weight: 500; }
+    .detail-item .value { font-size: 0.875rem; font-weight: 600; overflow-wrap: anywhere; }
+    .detail-item .value.highlight { color: var(--primary-text); font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+
+    .timeline { position: relative; padding-left: 20px; margin: 12px 0; }
+    .timeline::before { content: ''; position: absolute; left: 4px; top: 6px; bottom: 6px; width: 1px; background: var(--gray-300); }
+    .timeline-item { position: relative; margin-bottom: 10px; }
+    .timeline-item::before { content: ''; position: absolute; left: -20px; top: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--gray-300); }
+    .timeline-item.done::before { background: var(--success); }
+    .timeline-item.current::before { background: var(--primary-text); box-shadow: 0 0 0 3px var(--primary-light); }
+    .timeline-item .time { font-size: 0.75rem; color: var(--gray-400); }
+    .timeline-item .event { font-weight: 500; font-size: 0.85rem; overflow-wrap: anywhere; }
+
+    /* Modal */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(10,14,22,0.6); display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px; }
+    .modal-overlay.open { display: flex; }
+    .modal { background: var(--surface); border: 1px solid var(--gray-200); border-radius: 10px; width: 100%; max-width: 800px; max-height: 92vh; display: flex; flex-direction: column; box-shadow: 0 16px 40px rgba(0,0,0,0.25); }
+    .modal-header { padding: 12px 20px; border-bottom: 1px solid var(--gray-200); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .modal-header h3 { font-size: 1rem; font-weight: 600; }
+    .modal-close { background: none; border: none; font-size: 1.5rem; color: var(--gray-500); cursor: pointer; min-width: 32px; min-height: 32px; }
+    .modal-body { padding: 16px 20px; overflow-y: auto; }
+    .modal-body > .form-card:first-child { border: none; padding: 0; }
+    .modal-footer { padding: 12px 20px; border-top: 1px solid var(--gray-200); display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+
+    .toast-container { position: fixed; bottom: 16px; right: 16px; left: 16px; z-index: 300; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; }
+    .toast { background: #1F2937; color: #fff; padding: 10px 14px; border-radius: 6px; font-size: 0.85rem; font-weight: 500; max-width: 380px; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
+    .toast.success { background: #127049; }
+    .toast.error { background: #B23527; }
+
+    footer { text-align: center; color: var(--gray-400); font-size: 0.75rem; padding: 16px; border-top: 1px solid var(--gray-200); }
+
+    .mobile-nav-toggle { display: none; background: none; border: none; color: #fff; font-size: 1.4rem; min-width: 32px; min-height: 32px; cursor: pointer; }
+
+    @media (max-width: 900px) {
+      .steps, .stats { grid-template-columns: repeat(2, 1fr); }
+      .nav { display: none; }
+      .mobile-nav-toggle { display: block; }
+      .nav.mobile-open { display: flex; flex-direction: column; position: absolute; top: 56px; left: 0; right: 0; background: var(--header); padding: 8px; }
+      .nav.mobile-open .nav-btn { padding: 10px 12px; text-align: left; border: none; border-left: 3px solid transparent; }
+      .nav.mobile-open .nav-btn.active { border-left-color: #fff; }
+      .grid, .grid-3 { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .header { padding: 0 12px; }
+      .main { padding: 16px 12px 40px; }
+      .form-card { padding: 14px; }
+      .steps { grid-template-columns: 1fr; }
+      .form-actions { flex-direction: column; }
+      .form-actions > div { flex-wrap: wrap; }
+      .form-actions .btn { flex: 1; }
+      .filters select, .filters input { width: 100%; max-width: none; flex: none; }
+      td > .btn { min-height: 36px; }
+    }
+    @media (max-width: 360px) {
+      .logo span { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="logo">
+      <div class="logo-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></div>
+      <span>ITBI Digital</span>
+    </div>
+    <nav class="nav" id="mainNav">
+      <button class="nav-btn active" data-view="home">Início</button>
+      <button class="nav-btn" data-view="solicitar" data-role="public">Solicitar ITBI</button>
+      <button class="nav-btn" data-view="consultar" data-role="both">Consultar</button>
+      <button class="nav-btn" data-view="cartorios" data-role="public">Cadastro Cartórios</button>
+      <button class="nav-btn" data-view="cartorio" data-role="public">Área Cartório</button>
+      <button class="nav-btn" data-view="prefeitura" data-role="prefeitura">Área Prefeitura</button>
+    </nav>
+    <div class="header-right">
+      <button class="mobile-nav-toggle" id="mobileToggle" aria-label="Abrir menu">☰</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- ========== HOME ========== -->
+    <section id="view-home" class="panel active">
+      <div class="hero">
+        <h1>ITBI Digital</h1>
+        <p>Fluxo eletrônico completo para solicitação, análise, cálculo e retorno de ITBI entre Cartórios e Prefeitura. Rápido, auditável e sem papel.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary btn-lg" onclick="navigate('solicitar')">
+            + Nova Solicitação
+          </button>
+          <button class="btn btn-secondary btn-lg" onclick="navigate('consultar')">
+            Consultar Protocolo
+          </button>
+        </div>
+      </div>
+
+      <div class="steps">
+        <div class="step-card">
+          <div class="step-num">01</div>
+          <h3>Cartório solicita</h3>
+          <p>Preenchimento dos dados, upload de documentos e envio eletrônico.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">02</div>
+          <h3>Prefeitura analisa</h3>
+          <p>Conferência de dados, matrícula, inscrição e valor venal.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">03</div>
+          <h3>Cálculo do ITBI</h3>
+          <p>Base de cálculo, alíquota e emissão da guia de recolhimento.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">04</div>
+          <h3>Retorno ao Cartório</h3>
+          <p>Protocolo atualizado, e-mail automático e liberação do registro.</p>
+        </div>
+      </div>
+
+      <div class="stats" id="homeStats">
+        <div class="stat-card">
+          <div class="stat-label">Total de solicitações</div>
+          <div class="stat-value" id="statTotal">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Em análise</div>
+          <div class="stat-value" id="statAnalise">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Guias emitidas</div>
+          <div class="stat-value" id="statGuias">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Concluídas</div>
+          <div class="stat-value" id="statConcluidas">0</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== SOLICITAR ========== -->
+    <section id="view-solicitar" class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Nova Solicitação de ITBI</h2>
+          <p>Preencha todas as etapas. Os dados ficam salvos localmente nesta demonstração.</p>
+        </div>
+      </div>
+
+      <div class="form-steps" id="formSteps">
+        <div class="form-step active" data-step="1"><span class="form-step-num">1</span> Cartório</div>
+        <div class="form-step" data-step="2"><span class="form-step-num">2</span> Partes</div>
+        <div class="form-step" data-step="3"><span class="form-step-num">3</span> Imóvel</div>
+        <div class="form-step" data-step="4"><span class="form-step-num">4</span> Transação</div>
+        <div class="form-step" data-step="5"><span class="form-step-num">5</span> Documentos</div>
+        <div class="form-step" data-step="6"><span class="form-step-num">6</span> Revisão</div>
+      </div>
+
+      <form id="formSolicitacao" onsubmit="return false;">
+        <!-- Step 1: Cartório / Contribuinte -->
+        <div class="form-step-content active" data-step="1">
+          <div class="form-card">
+            <div class="form-section-title">Quem está solicitando</div>
+            <p style="color:var(--gray-500);font-size:0.9rem;margin-bottom:16px">
+              Contribuinte pode preencher direto. Cartório pode selecionar um cadastro ou informar os dados manualmente.
+            </p>
+            <div class="grid">
+              <div class="field full">
+                <label>Tipo de solicitante</label>
+                <select id="tipoSolicitante" onchange="onTipoSolicitanteChange()">
+                  <option value="contribuinte">CONTRIBUINTE (preencher direto)</option>
+                  <option value="cartorio">CARTÓRIO</option>
+                </select>
+              </div>
+              <div class="field full" id="wrapCartorioSelect" style="display:none">
+                <label>Cartório cadastrado (opcional)</label>
+                <select id="cartorioSelect" onchange="preencherCartorioSelecionado()">
+                  <option value="">— Selecione ou preencha manualmente abaixo —</option>
+                </select>
+                <span class="hint">Opcional. <a href="#" onclick="navigate('cartorios');return false;" style="color:var(--primary-text)">Cadastrar cartório</a></span>
+              </div>
+              <div class="field">
+                <label id="labelCartorioNome">Nome / Identificação</label>
+                <input type="text" id="cartorio" class="upper" placeholder="SEU NOME OU NOME DO CARTÓRIO">
+              </div>
+              <div class="field">
+                <label>E-mail para retorno <span class="req">*</span></label>
+                <input type="email" id="email" placeholder="seu@email.com">
+                <span class="error-msg">Informe um e-mail válido</span>
+              </div>
+              <div class="field">
+                <label>Responsável / Solicitante <span class="req">*</span></label>
+                <input type="text" id="responsavel" placeholder="NOME COMPLETO" class="upper">
+                <span class="error-msg">Informe o responsável</span>
+              </div>
+              <div class="field">
+                <label>Telefone</label>
+                <input type="text" id="telefone" placeholder="(00) 00000-0000" maxlength="15">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Partes -->
+        <div class="form-step-content" data-step="2">
+          <div class="form-card">
+            <div class="form-section-title">Adquirente (Comprador)</div>
+            <div class="grid">
+              <div class="field">
+                <label>Nome / Razão Social <span class="req">*</span></label>
+                <input type="text" id="adquirente" required class="upper">
+                <span class="error-msg">Obrigatório</span>
+              </div>
+              <div class="field">
+                <label>CPF / CNPJ <span class="req">*</span></label>
+                <input type="text" id="cpfAdquirente" placeholder="000.000.000-00" required>
+                <span class="error-msg">CPF/CNPJ inválido</span>
+              </div>
+            </div>
+          </div>
+          <div class="form-card">
+            <div class="form-section-title">Transmitente (Vendedor)</div>
+            <div class="grid">
+              <div class="field">
+                <label>Nome / Razão Social <span class="req">*</span></label>
+                <input type="text" id="transmitente" required class="upper">
+                <span class="error-msg">Obrigatório</span>
+              </div>
+              <div class="field">
+                <label>CPF / CNPJ <span class="req">*</span></label>
+                <input type="text" id="cpfTransmitente" placeholder="000.000.000-00" required>
+                <span class="error-msg">CPF/CNPJ inválido</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Imóvel -->
+        <div class="form-step-content" data-step="3">
+          <div class="form-card">
+            <div class="form-section-title">Dados do Imóvel</div>
+            <div class="grid">
+              <div class="field">
+                <label>Imóvel urbano ou rural? <span class="req">*</span></label>
+                <select id="tipoImovel" onchange="onTipoImovelChange()">
+                  <option value="">Selecione</option>
+                  <option>URBANO</option>
+                  <option>RURAL</option>
+                </select>
+                <span class="error-msg">Informe se é urbano ou rural</span>
+              </div>
+              <div class="field">
+                <label>CIB — Cadastro Imobiliário Brasileiro (RFB) <span class="req">*</span></label>
+                <input type="text" id="cib" class="upper" placeholder="CÓDIGO CIB" maxlength="10">
+                <span class="error-msg">O CIB é obrigatório</span>
+              </div>
+              <div class="field full">
+                <label>Endereço completo <span class="req">*</span></label>
+                <input type="text" id="endereco" placeholder="RUA, NÚMERO, BAIRRO, CIDADE - UF" required class="upper">
+                <span class="error-msg">Informe o endereço</span>
+              </div>
+              <div class="field">
+                <label>Matrícula</label>
+                <input type="text" id="matricula" placeholder="Opcional" class="upper">
+              </div>
+              <div class="field" id="wrapIncra" style="display:none">
+                <label>Código do Imóvel no INCRA (CCIR) <span class="req">*</span></label>
+                <input type="text" id="incra" class="upper" placeholder="000.000.000.000-0">
+                <span class="error-msg">Obrigatório para imóvel rural</span>
+              </div>
+              <div class="field" id="wrapInscricao">
+                <label>Inscrição Imobiliária</label>
+                <input type="text" id="inscricao" placeholder="Opcional" class="upper">
+              </div>
+              <div class="field">
+                <label id="labelArea">Área (m²)</label>
+                <input type="text" id="area" placeholder="Opcional" class="upper">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 4: Transação -->
+        <div class="form-step-content" data-step="4">
+          <div class="form-card">
+            <div class="form-section-title">Dados da Transação</div>
+            <div class="grid">
+              <div class="field">
+                <label>Valor Declarado (R$) <span class="req">*</span></label>
+                <input type="text" id="valorTransacao" placeholder="0,00" required>
+                <span class="error-msg">Informe o valor declarado</span>
+              </div>
+              <div class="field">
+                <label>Tipo de Transmissão <span class="req">*</span></label>
+                <select id="tipoTransmissao" required>
+                  <option value="">Selecione</option>
+                  <option>COMPRA E VENDA</option>
+                  <option>PERMUTA</option>
+                  <option>CESSÃO DE DIREITOS</option>
+                  <option>DAÇÃO EM PAGAMENTO</option>
+                  <option>INTEGRALIZAÇÃO DE CAPITAL</option>
+                  <option>OUTRO</option>
+                </select>
+                <span class="error-msg">Selecione o tipo</span>
+              </div>
+              <div class="field full">
+                <label>DADOS DO IMÓVEL</label>
+                <textarea id="observacoes" placeholder="DESCRIÇÃO COMPLEMENTAR DO IMÓVEL, CARACTERÍSTICAS, ISENÇÕES, ETC." class="upper"></textarea>
+              </div>
+            </div>
+            <div class="info-box" style="margin-top:20px">
+              <strong>Regra genérica de cálculo:</strong> Base inicial = Valor Declarado. A Prefeitura define o <strong>Valor a Tributar</strong> e a alíquota. Alíquota padrão = <strong>2,00%</strong>.
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 5: Documentos -->
+        <div class="form-step-content" data-step="5">
+          <div class="form-card">
+            <div class="form-section-title">Documentos</div>
+            <p style="color:var(--gray-500);font-size:0.9rem;margin-bottom:16px">
+              Arraste os arquivos ou clique para selecionar. Aceitos: PDF, JPG, PNG (máx. 10 MB cada). Nesta demonstração os arquivos não são enviados a um servidor.
+            </p>
+            <div class="info-box" id="docsNecessarios" style="margin:0 0 16px"></div>
+            <div class="upload-area" id="uploadArea">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
+              <p><strong>Clique ou arraste os documentos aqui</strong></p>
+              <p style="font-size:0.8rem">Contrato, certidões, RG/CPF, comprovante de endereço, etc.</p>
+              <input type="file" id="fileInput" multiple accept=".pdf,.jpg,.jpeg,.png" style="display:none">
+            </div>
+            <div class="file-list" id="fileList"></div>
+          </div>
+        </div>
+
+        <!-- Step 6: Revisão -->
+        <div class="form-step-content" data-step="6">
+          <div class="form-card">
+            <div class="form-section-title">Revisão da Solicitação</div>
+            <div id="revisaoContent"></div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" id="btnVoltar" onclick="prevStep()" style="visibility:hidden">← Voltar</button>
+          <div style="display:flex;gap:10px">
+            <button type="button" class="btn btn-secondary" onclick="navigate('home')">Cancelar</button>
+            <button type="button" class="btn btn-primary" id="btnProximo" onclick="nextStep()">Próximo →</button>
+            <button type="button" class="btn btn-success" id="btnEnviar" onclick="enviarSolicitacao()" style="display:none">Enviar Solicitação</button>
+          </div>
+        </div>
+      </form>
+
+      <div id="resultadoEnvio" style="display:none"></div>
+    </section>
+
+    <!-- ========== CONSULTAR ========== -->
+    <section id="view-consultar" class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Consultar Protocolo</h2>
+          <p>Pesquise pelo número do protocolo, adquirente ou cartório. Abaixo estão todos os protocolos existentes.</p>
+        </div>
+      </div>
+      <div class="form-card">
+        <div class="grid" style="align-items:end">
+          <div class="field" style="grid-column:1/-1">
+            <label>Pesquisar</label>
+            <input type="text" id="protConsulta" class="upper" placeholder="DIGITE O PROTOCOLO, ADQUIRENTE OU CARTÓRIO..." oninput="renderListaProtocolos()">
+          </div>
+        </div>
+        <div style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="consultarProtocolo()">Consultar protocolo exato</button>
+          <button class="btn btn-secondary" onclick="document.getElementById('protConsulta').value=''; renderListaProtocolos(); document.getElementById('consultaResultado').innerHTML='';">Limpar</button>
+        </div>
+      </div>
+
+      <div class="panel-header" style="margin-top:28px;margin-bottom:12px">
+        <div>
+          <h2 style="font-size:1.1rem">Protocolos existentes</h2>
+          <p id="consultaListaCount" style="margin:0"></p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Protocolo</th>
+              <th>Cartório</th>
+              <th>Adquirente</th>
+              <th>Valor Declarado</th>
+              <th>Status</th>
+              <th>Data</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaConsultaProtocolos"></tbody>
+        </table>
+      </div>
+      <div id="consultaResultado" style="margin-top:24px"></div>
+    </section>
+
+    <!-- ========== CADASTRO DE CARTÓRIOS ========== -->
+    <section id="view-cartorios" class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Cadastro de Cartórios</h2>
+          <p>Cadastre o cartório uma única vez. Depois basta selecioná-lo nas solicitações de ITBI.</p>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <div class="form-section-title">➕ Novo Cartório</div>
+        <form id="formCartorio" onsubmit="return salvarCartorio(event)">
+          <div class="grid">
+            <div class="field">
+              <label>Nome do Cartório <span class="req">*</span></label>
+              <input type="text" id="cadCartorioNome" placeholder="EX.: 1º CARTÓRIO DE REGISTRO DE IMÓVEIS" class="upper">
+            </div>
+            <div class="field">
+              <label>CNPJ</label>
+              <input type="text" id="cadCartorioCnpj" placeholder="00.000.000/0000-00">
+            </div>
+            <div class="field">
+              <label>E-mail para retorno <span class="req">*</span></label>
+              <input type="email" id="cadCartorioEmail" placeholder="cartorio@exemplo.com.br">
+            </div>
+            <div class="field">
+              <label>Telefone</label>
+              <input type="text" id="cadCartorioTelefone" placeholder="(00) 00000-0000">
+            </div>
+            <div class="field">
+              <label>Responsável padrão <span class="req">*</span></label>
+              <input type="text" id="cadCartorioResponsavel" placeholder="NOME DO ESCREVENTE" class="upper">
+            </div>
+            <div class="field">
+              <label>Cidade / UF</label>
+              <input type="text" id="cadCartorioCidade" placeholder="EX.: SÃO PAULO / SP" class="upper">
+            </div>
+          </div>
+          <div class="form-actions" style="border:none;padding-top:16px;margin-top:8px">
+            <div></div>
+            <button type="submit" class="btn btn-primary">Salvar Cartório</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel-header" style="margin-top:32px">
+        <div>
+          <h2 style="font-size:1.15rem">Cartórios cadastrados</h2>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>E-mail</th>
+              <th>Responsável</th>
+              <th>Telefone</th>
+              <th>Cidade</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaCartorios"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ========== ÁREA CARTÓRIO ========== -->
+    <section id="view-cartorio" class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Área do Cartório</h2>
+          <p>Suas solicitações enviadas e status atualizados. Quando a Prefeitura solicitar documentos, você poderá anexá-los aqui.</p>
+        </div>
+        <button class="btn btn-primary" onclick="navigate('solicitar')">+ Nova Solicitação</button>
+      </div>
+      <div class="filters">
+        <select id="filtroCartorioStatus" onchange="renderCartorio()">
+          <option value="">Todos os status</option>
+          <option value="enviado">Enviado</option>
+          <option value="analise">Em Análise</option>
+          <option value="docs">Aguardando Docs</option>
+          <option value="docs_encaminhado">Doc. Encaminhado</option>
+          <option value="calculado">Calculado</option>
+          <option value="guia">Guia Emitida</option>
+          <option value="comprovante_pago">Comprovante Pago</option>
+          <option value="concluido">Concluído</option>
+        </select>
+        <input type="text" id="filtroCartorioBusca" placeholder="Buscar protocolo ou adquirente..." oninput="renderCartorio()">
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Protocolo</th>
+              <th>Adquirente</th>
+              <th>Valor Declarado</th>
+              <th>Status</th>
+              <th>Data</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaCartorio"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ========== ÁREA PREFEITURA ========== -->
+    <section id="view-prefeitura" class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Área da Prefeitura</h2>
+          <p>Análise, cálculo e liberação das solicitações de ITBI.</p>
+        </div>
+      </div>
+
+      <div class="stats" id="prefStats">
+        <div class="stat-card">
+          <div class="stat-label">Aguardando análise</div>
+          <div class="stat-value" id="prefAguardando">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Em análise</div>
+          <div class="stat-value" id="prefAnalise">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Guias / Comprov. pago</div>
+          <div class="stat-value" id="prefGuias">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Concluídas (mês)</div>
+          <div class="stat-value" id="prefConcluidas">0</div>
+        </div>
+      </div>
+
+      <div class="filters">
+        <select id="filtroPrefStatus" onchange="renderPrefeitura()">
+          <option value="">Todos os status</option>
+          <option value="enviado">Enviado</option>
+          <option value="analise">Em Análise</option>
+          <option value="docs">Aguardando Docs</option>
+          <option value="docs_encaminhado">Doc. Encaminhado</option>
+          <option value="calculado">Calculado</option>
+          <option value="guia">Guia Emitida</option>
+          <option value="comprovante_pago">Comprovante Pago</option>
+          <option value="concluido">Concluído</option>
+        </select>
+        <input type="text" id="filtroPrefBusca" placeholder="Buscar protocolo, cartório ou adquirente..." oninput="renderPrefeitura()">
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Protocolo</th>
+              <th>Cartório</th>
+              <th>Adquirente</th>
+              <th>Valor</th>
+              <th>Status</th>
+              <th>Data</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaPrefeitura"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    ITBI Digital — Integração Cartório × Prefeitura<br>
+    <strong>Protótipo profissional</strong> · Desenvolvedor: AM Santos · Dados salvos apenas neste navegador (localStorage)
+  </footer>
+
+  <!-- Modal de detalhes / análise -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">Detalhes da Solicitação</h3>
+        <button class="modal-close" onclick="closeModal()">×</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalFooter"></div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toasts"></div>
+
+  <script>
+    // ===================== PERFIL (sem login: vale a área aberta) =====================
+    let perfilAtual = 'public';
+    function getRole() { return perfilAtual; }
+
+    // ===================== STATE & STORAGE =====================
+    const STORAGE_KEY = 'itbi_digital_solicitacoes';
+    const STORAGE_CARTORIOS = 'itbi_digital_cartorios';
+    let currentStep = 1;
+    const TOTAL_STEPS = 6;
+    let uploadedFiles = [];
+    let currentEditId = null;
+
+    function loadSolicitacoes() {
+      try {
+        let list = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        // Migração: se tem comprovante mas status ainda é guia, corrige
+        let changed = false;
+        list = list.map(s => {
+          if (s.comprovantePagamento && (s.status === 'guia' || s.status === 'calculado')) {
+            changed = true;
+            return { ...s, status: 'comprovante_pago' };
+          }
+          return s;
+        });
+        if (changed) {
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+        }
+        return list;
+      } catch {
+        return [];
+      }
+    }
+
+    function saveSolicitacoes(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {
+        toast('Não foi possível salvar: armazenamento do navegador cheio. Use anexos menores.', 'error');
+        throw e;
+      }
+    }
+
+    function findSolicitacaoIndex(list, id) {
+      const sid = String(id);
+      return list.findIndex(s => String(s.id) === sid);
+    }
+
+    function findSolicitacao(list, id) {
+      const sid = String(id);
+      return list.find(s => String(s.id) === sid);
+    }
+
+    function loadCartorios() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_CARTORIOS)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCartorios(list) {
+      localStorage.setItem(STORAGE_CARTORIOS, JSON.stringify(list));
+    }
+
+    function generateProtocolo() {
+      const year = new Date().getFullYear();
+      const num = String(Math.floor(Math.random() * 999999) + 1).padStart(6, '0');
+      return `ITBI-${year}-${num}`;
+    }
+
+    // ===================== NAVIGATION =====================
+    function navigate(view) {
+      perfilAtual = view === 'prefeitura' ? 'prefeitura' : 'public';
+
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      const panel = document.getElementById('view-' + view);
+      if (panel) panel.classList.add('active');
+      const btn = document.querySelector(`.nav-btn[data-view="${view}"]`);
+      if (btn) btn.classList.add('active');
+      document.getElementById('mainNav').classList.remove('mobile-open');
+
+      if (view === 'home') updateHomeStats();
+      if (view === 'cartorio') renderCartorio();
+      if (view === 'prefeitura') renderPrefeitura();
+      if (view === 'cartorios') renderCartorios();
+      if (view === 'consultar') renderListaProtocolos();
+      if (view === 'solicitar') {
+        resetForm();
+        popularSelectCartorios();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => navigate(btn.dataset.view));
+    });
+
+    document.getElementById('mobileToggle').addEventListener('click', () => {
+      document.getElementById('mainNav').classList.toggle('mobile-open');
+    });
+
+    // ===================== CADASTRO DE CARTÓRIOS =====================
+    function salvarCartorio(e) {
+      e.preventDefault();
+      const nome = document.getElementById('cadCartorioNome').value.trim();
+      const email = document.getElementById('cadCartorioEmail').value.trim();
+      const responsavel = document.getElementById('cadCartorioResponsavel').value.trim();
+      if (!nome || !responsavel || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        toast('Informe nome, e-mail válido e responsável', 'error');
+        return false;
+      }
+      const list = loadCartorios();
+      if (list.some(c => c.nome.toLowerCase() === nome.toLowerCase())) {
+        toast('Já existe um cartório com esse nome', 'error');
+        return false;
+      }
+      const cartorio = {
+        id: Date.now().toString(),
+        nome,
+        cnpj: document.getElementById('cadCartorioCnpj').value.trim(),
+        email,
+        telefone: document.getElementById('cadCartorioTelefone').value.trim(),
+        responsavel,
+        cidade: document.getElementById('cadCartorioCidade').value.trim(),
+        createdAt: new Date().toISOString()
+      };
+      list.push(cartorio);
+      saveCartorios(list);
+      document.getElementById('formCartorio').reset();
+      renderCartorios();
+      toast('Cartório cadastrado com sucesso!', 'success');
+      return false;
+    }
+
+    function renderCartorios() {
+      const list = loadCartorios();
+      const tbody = document.getElementById('tabelaCartorios');
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state">Nenhum cartório cadastrado ainda.<br>Use o formulário acima para cadastrar o primeiro.</div></td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(c => `
+        <tr>
+          <td><strong>${c.nome}</strong></td>
+          <td>${c.email}</td>
+          <td>${c.responsavel}</td>
+          <td>${c.telefone || '—'}</td>
+          <td>${c.cidade || '—'}</td>
+          <td>
+            <button class="btn btn-sm btn-secondary" style="color:var(--danger)" onclick="removerCartorio('${c.id}')">Excluir</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function removerCartorio(id) {
+      if (!confirm('Excluir este cartório do cadastro?')) return;
+      saveCartorios(loadCartorios().filter(c => c.id !== id));
+      renderCartorios();
+      toast('Cartório removido', 'success');
+    }
+
+    function popularSelectCartorios() {
+      const select = document.getElementById('cartorioSelect');
+      if (!select) return;
+      const list = loadCartorios();
+      select.innerHTML = '<option value="">— Selecione o cartório —</option>' +
+        list.map(c => `<option value="${c.id}">${c.nome}</option>`).join('');
+    }
+
+    function preencherCartorioSelecionado() {
+      const id = document.getElementById('cartorioSelect').value;
+      const c = loadCartorios().find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('cartorio').value = c.nome || '';
+      document.getElementById('email').value = c.email || '';
+      document.getElementById('responsavel').value = c.responsavel || '';
+      document.getElementById('telefone').value = c.telefone || '';
+    }
+
+    function onTipoSolicitanteChange() {
+      const tipo = document.getElementById('tipoSolicitante')?.value || 'contribuinte';
+      const wrap = document.getElementById('wrapCartorioSelect');
+      const label = document.getElementById('labelCartorioNome');
+      if (wrap) wrap.style.display = tipo === 'cartorio' ? 'flex' : 'none';
+      if (label) label.textContent = tipo === 'cartorio' ? 'Nome do Cartório' : 'Nome do Contribuinte / Solicitante';
+      if (tipo === 'contribuinte') {
+        const sel = document.getElementById('cartorioSelect');
+        if (sel) sel.value = '';
+      }
+    }
+
+    function onTipoImovelChange() {
+      const rural = document.getElementById('tipoImovel').value === 'RURAL';
+      document.getElementById('wrapIncra').style.display = rural ? '' : 'none';
+      document.getElementById('wrapInscricao').style.display = rural ? 'none' : '';
+      document.getElementById('labelArea').textContent = rural ? 'Área (ha)' : 'Área (m²)';
+      if (rural) document.getElementById('inscricao').value = '';
+      else document.getElementById('incra').value = '';
+      const docs = ['Contrato ou instrumento da transmissão', 'Matrícula atualizada do imóvel', 'RG/CPF ou CNPJ das partes',
+        'Comprovante do CIB', 'Certidão Negativa de Débitos (CND) do contribuinte'];
+      docs.push(...(rural ? ['CCIR (INCRA)', 'Comprovante do ITR'] : ['Carnê do IPTU / inscrição imobiliária']));
+      document.getElementById('docsNecessarios').innerHTML =
+        `<strong>Documentos para o ITBI — imóvel ${rural ? 'rural' : 'urbano'}:</strong><ul style="margin:6px 0 0 18px">${docs.map(d => `<li>${d}</li>`).join('')}</ul>`;
+    }
+
+    // ===================== MASKS & VALIDATION =====================
+    function onlyNumbers(str) {
+      return str.replace(/\D/g, '');
+    }
+
+    function maskCPFCNPJ(value) {
+      const v = onlyNumbers(value);
+      if (v.length <= 11) {
+        return v
+          .replace(/(\d{3})(\d)/, '$1.$2')
+          .replace(/(\d{3})(\d)/, '$1.$2')
+          .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+      }
+      return v
+        .replace(/^(\d{2})(\d)/, '$1.$2')
+        .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
+        .replace(/\.(\d{3})(\d)/, '.$1/$2')
+        .replace(/(\d{4})(\d)/, '$1-$2')
+        .slice(0, 18);
+    }
+
+    function maskPhone(value) {
+      const v = onlyNumbers(value).slice(0, 11);
+      if (v.length <= 10) {
+        return v.replace(/(\d{2})(\d{4})(\d{0,4})/, '($1) $2-$3').trim();
+      }
+      return v.replace(/(\d{2})(\d{5})(\d{0,4})/, '($1) $2-$3').trim();
+    }
+
+    function maskMoney(value) {
+      let v = onlyNumbers(value);
+      if (!v) return '';
+      v = (parseInt(v, 10) / 100).toFixed(2) + '';
+      v = v.replace('.', ',');
+      v = v.replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1.');
+      return v;
+    }
+
+    function parseMoney(str) {
+      if (!str) return 0;
+      return parseFloat(str.replace(/\./g, '').replace(',', '.')) || 0;
+    }
+
+    function formatMoney(num) {
+      return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function validateCPF(cpf) {
+      cpf = onlyNumbers(cpf);
+      if (cpf.length !== 11 || /^(\d)\1+$/.test(cpf)) return false;
+      let sum = 0;
+      for (let i = 0; i < 9; i++) sum += parseInt(cpf[i]) * (10 - i);
+      let rest = (sum * 10) % 11;
+      if (rest === 10 || rest === 11) rest = 0;
+      if (rest !== parseInt(cpf[9])) return false;
+      sum = 0;
+      for (let i = 0; i < 10; i++) sum += parseInt(cpf[i]) * (11 - i);
+      rest = (sum * 10) % 11;
+      if (rest === 10 || rest === 11) rest = 0;
+      return rest === parseInt(cpf[10]);
+    }
+
+    function validateCNPJ(cnpj) {
+      cnpj = onlyNumbers(cnpj);
+      if (cnpj.length !== 14 || /^(\d)\1+$/.test(cnpj)) return false;
+      const weights1 = [5,4,3,2,9,8,7,6,5,4,3,2];
+      const weights2 = [6,5,4,3,2,9,8,7,6,5,4,3,2];
+      let sum = 0;
+      for (let i = 0; i < 12; i++) sum += parseInt(cnpj[i]) * weights1[i];
+      let rest = sum % 11;
+      const d1 = rest < 2 ? 0 : 11 - rest;
+      if (d1 !== parseInt(cnpj[12])) return false;
+      sum = 0;
+      for (let i = 0; i < 13; i++) sum += parseInt(cnpj[i]) * weights2[i];
+      rest = sum % 11;
+      const d2 = rest < 2 ? 0 : 11 - rest;
+      return d2 === parseInt(cnpj[13]);
+    }
+
+    function validateCPFCNPJ(value) {
+      const v = onlyNumbers(value);
+      if (v.length === 11) return validateCPF(v);
+      if (v.length === 14) return validateCNPJ(v);
+      return false;
+    }
+
+    // Apply masks
+    ['cpfAdquirente', 'cpfTransmitente'].forEach(id => {
+      document.getElementById(id).addEventListener('input', e => {
+        e.target.value = maskCPFCNPJ(e.target.value);
+      });
+    });
+    document.getElementById('telefone').addEventListener('input', e => {
+      e.target.value = maskPhone(e.target.value);
+    });
+    document.getElementById('valorTransacao').addEventListener('input', e => {
+      e.target.value = maskMoney(e.target.value);
+    });
+
+    // Força CAIXA ALTA em todos os campos de texto (exceto email, cpf, valores)
+    document.addEventListener('input', (e) => {
+      const el = e.target;
+      if (!el.matches('input, textarea')) return;
+      if (el.type !== 'file' && el.type !== 'password' && /[<>]/.test(el.value)) el.value = el.value.replace(/[<>]/g, '');
+      if (el.type === 'email' || el.type === 'number' || el.type === 'file' || el.type === 'password') return;
+      if (el.id === 'valorTransacao' || el.id === 'modalBase' || el.id === 'modalAliquota' || el.id === 'prefSenha') return;
+      if (el.id === 'cpfAdquirente' || el.id === 'cpfTransmitente' || el.id === 'telefone' || el.id === 'cadCartorioTelefone' || el.id === 'cadCartorioCnpj' || el.id === 'cadCartorioEmail' || el.id === 'email') return;
+      if (el.id === 'protConsulta') return;
+      const start = el.selectionStart;
+      const end = el.selectionEnd;
+      el.value = el.value.toUpperCase();
+      if (typeof start === 'number') el.setSelectionRange(start, end);
+    });
+
+    // ===================== MULTI-STEP FORM =====================
+    function updateStepUI() {
+      document.querySelectorAll('.form-step').forEach(el => {
+        const s = parseInt(el.dataset.step);
+        el.classList.remove('active', 'done');
+        if (s === currentStep) el.classList.add('active');
+        else if (s < currentStep) el.classList.add('done');
+      });
+      document.querySelectorAll('.form-step-content').forEach(el => {
+        el.classList.toggle('active', parseInt(el.dataset.step) === currentStep);
+      });
+      document.getElementById('btnVoltar').style.visibility = currentStep > 1 ? 'visible' : 'hidden';
+      document.getElementById('btnProximo').style.display = currentStep < TOTAL_STEPS ? 'inline-flex' : 'none';
+      document.getElementById('btnEnviar').style.display = currentStep === TOTAL_STEPS ? 'inline-flex' : 'none';
+
+      if (currentStep === 6) buildRevisao();
+    }
+
+    function validateStep(step) {
+      let valid = true;
+      if (step === 1) {
+        const email = document.getElementById('email');
+        const resp = document.getElementById('responsavel');
+        const cartorio = document.getElementById('cartorio');
+        [[email, !email.value.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)],
+         [resp, !resp.value.trim()],
+         [cartorio, !cartorio.value.trim()]].forEach(([el, bad]) => {
+          const field = el.closest('.field');
+          if (bad) {
+            field.classList.add('has-error');
+            el.classList.add('error');
+            valid = false;
+          } else {
+            field.classList.remove('has-error');
+            el.classList.remove('error');
+          }
+        });
+        return valid;
+      }
+      const fields = {
+        2: ['adquirente', 'cpfAdquirente', 'transmitente', 'cpfTransmitente'],
+        3: ['tipoImovel', 'cib', 'endereco', ...(document.getElementById('tipoImovel').value === 'RURAL' ? ['incra'] : [])],
+        4: ['valorTransacao', 'tipoTransmissao']
+      };
+      (fields[step] || []).forEach(id => {
+        const el = document.getElementById(id);
+        const field = el.closest('.field');
+        let ok = true;
+        if (!el.value.trim()) ok = false;
+        if ((id === 'cpfAdquirente' || id === 'cpfTransmitente') && el.value && !validateCPFCNPJ(el.value)) ok = false;
+        if (id === 'valorTransacao' && parseMoney(el.value) <= 0) ok = false;
+
+        if (!ok) {
+          field.classList.add('has-error');
+          el.classList.add('error');
+          valid = false;
+        } else {
+          field.classList.remove('has-error');
+          el.classList.remove('error');
+        }
+      });
+      return valid;
+    }
+
+    function nextStep() {
+      if (!validateStep(currentStep)) {
+        toast('Preencha corretamente os campos obrigatórios', 'error');
+        return;
+      }
+      if (currentStep < TOTAL_STEPS) {
+        currentStep++;
+        updateStepUI();
+      }
+    }
+
+    function prevStep() {
+      if (currentStep > 1) {
+        currentStep--;
+        updateStepUI();
+      }
+    }
+
+    document.querySelectorAll('.form-step').forEach(el => {
+      el.addEventListener('click', () => {
+        const target = parseInt(el.dataset.step);
+        if (target < currentStep) {
+          currentStep = target;
+          updateStepUI();
+        }
+      });
+    });
+
+    // ===================== UPLOAD =====================
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('fileInput');
+
+    uploadArea.addEventListener('click', () => fileInput.click());
+    uploadArea.addEventListener('dragover', e => {
+      e.preventDefault();
+      uploadArea.classList.add('dragover');
+    });
+    uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('dragover'));
+    uploadArea.addEventListener('drop', e => {
+      e.preventDefault();
+      uploadArea.classList.remove('dragover');
+      handleFiles(e.dataTransfer.files);
+    });
+    fileInput.addEventListener('change', e => handleFiles(e.target.files));
+
+    function handleFiles(files) {
+      Array.from(files).forEach(file => {
+        if (file.size > 10 * 1024 * 1024) {
+          toast(`Arquivo ${file.name} excede 10 MB`, 'error');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          uploadedFiles.push({
+            name: file.name,
+            size: file.size,
+            type: file.type,
+            id: Date.now() + Math.random(),
+            dataUrl: ev.target.result   // base64 — permite download depois
+          });
+          renderFiles();
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderFiles() {
+      const list = document.getElementById('fileList');
+      list.innerHTML = uploadedFiles.map(f => `
+        <div class="file-item">
+          <div class="file-icon">${f.name.split('.').pop().toUpperCase().slice(0,3)}</div>
+          <div>
+            <div style="font-weight:600">${f.name}</div>
+            <div style="font-size:0.75rem;color:var(--gray-400)">${(f.size/1024).toFixed(1)} KB</div>
+          </div>
+          <button class="remove-file" onclick="removeFile(${f.id})">×</button>
+        </div>
+      `).join('');
+    }
+
+    function removeFile(id) {
+      uploadedFiles = uploadedFiles.filter(f => f.id !== id);
+      renderFiles();
+    }
+
+    function downloadDoc(dataUrl, fileName) {
+      if (!dataUrl) {
+        toast('Arquivo não disponível para download neste protótipo', 'error');
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = fileName || 'documento';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function downloadDocByIndex(itemId, index) {
+      const docs = itemDocs[itemId];
+      if (!docs || !docs[index]) {
+        toast('Arquivo não disponível', 'error');
+        return;
+      }
+      const item = loadSolicitacoes().find(s => s.id === itemId);
+      const name = (item && item.documentos && item.documentos[index]) ? item.documentos[index].name : 'documento';
+      downloadDoc(docs[index], name);
+    }
+
+    // ===================== REVISÃO & ENVIO =====================
+    function buildRevisao() {
+      const transacao = parseMoney(document.getElementById('valorTransacao').value);
+      const base = transacao;
+      const aliquota = 0.02;
+      const itbi = base * aliquota;
+
+      document.getElementById('revisaoContent').innerHTML = `
+        <div class="detail-grid">
+          <div class="detail-item"><div class="label">Cartório</div><div class="value">${document.getElementById('cartorio').value}</div></div>
+          <div class="detail-item"><div class="label">Responsável</div><div class="value">${document.getElementById('responsavel').value}</div></div>
+          <div class="detail-item"><div class="label">E-mail</div><div class="value">${document.getElementById('email').value}</div></div>
+          <div class="detail-item"><div class="label">Adquirente</div><div class="value">${document.getElementById('adquirente').value}</div></div>
+          <div class="detail-item"><div class="label">CPF/CNPJ Adq.</div><div class="value">${document.getElementById('cpfAdquirente').value}</div></div>
+          <div class="detail-item"><div class="label">Transmitente</div><div class="value">${document.getElementById('transmitente').value}</div></div>
+          <div class="detail-item"><div class="label">Endereço</div><div class="value">${document.getElementById('endereco').value}</div></div>
+          <div class="detail-item"><div class="label">Imóvel</div><div class="value">${document.getElementById('tipoImovel').value}</div></div>
+          <div class="detail-item"><div class="label">CIB</div><div class="value">${document.getElementById('cib').value}</div></div>
+          ${document.getElementById('incra').value ? `<div class="detail-item"><div class="label">INCRA</div><div class="value">${document.getElementById('incra').value}</div></div>` : ''}
+          <div class="detail-item"><div class="label">Matrícula</div><div class="value">${document.getElementById('matricula').value || '—'}</div></div>
+          <div class="detail-item"><div class="label">Tipo</div><div class="value">${document.getElementById('tipoTransmissao').value}</div></div>
+          <div class="detail-item"><div class="label">Valor Declarado</div><div class="value">${formatMoney(transacao)}</div></div>
+          <div class="detail-item"><div class="label">Dados do Imóvel</div><div class="value">${document.getElementById('observacoes').value || '—'}</div></div>
+          <div class="detail-item"><div class="label">Valor a Tributar (estimado)</div><div class="value highlight">${formatMoney(base)}</div></div>
+          <div class="detail-item"><div class="label">Alíquota</div><div class="value">2,00%</div></div>
+          <div class="detail-item"><div class="label">ITBI Estimado</div><div class="value highlight">${formatMoney(itbi)}</div></div>
+        </div>
+        <p style="font-size:0.85rem;color:var(--gray-500);margin-top:12px">
+          Documentos anexados: <strong>${uploadedFiles.length}</strong>
+          ${uploadedFiles.length ? ' — ' + uploadedFiles.map(f => f.name).join(', ') : ''}
+        </p>
+      `;
+    }
+
+    function getFormData() {
+      const transacao = parseMoney(document.getElementById('valorTransacao').value);
+      const base = transacao;
+      const itbi = base * 0.02;
+      return {
+        id: currentEditId || Date.now().toString(),
+        protocolo: generateProtocolo(),
+        status: 'enviado',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        cartorio: document.getElementById('cartorio').value.trim().toUpperCase(),
+        email: document.getElementById('email').value.trim(),
+        solicitanteEmail: document.getElementById('email').value.trim().toLowerCase(),
+        responsavel: document.getElementById('responsavel').value.trim().toUpperCase(),
+        telefone: document.getElementById('telefone').value.trim(),
+        adquirente: document.getElementById('adquirente').value.trim().toUpperCase(),
+        cpfAdquirente: document.getElementById('cpfAdquirente').value.trim(),
+        transmitente: document.getElementById('transmitente').value.trim().toUpperCase(),
+        cpfTransmitente: document.getElementById('cpfTransmitente').value.trim(),
+        endereco: document.getElementById('endereco').value.trim().toUpperCase(),
+        tipoImovel: document.getElementById('tipoImovel').value,
+        cib: document.getElementById('cib').value.trim().toUpperCase(),
+        incra: document.getElementById('incra').value.trim().toUpperCase(),
+        matricula: document.getElementById('matricula').value.trim().toUpperCase(),
+        inscricao: document.getElementById('inscricao').value.trim().toUpperCase(),
+        valorVenal: 0,
+        area: document.getElementById('area').value.trim().toUpperCase(),
+        valorTransacao: transacao,
+        tipoTransmissao: document.getElementById('tipoTransmissao').value,
+        observacoes: document.getElementById('observacoes').value.trim().toUpperCase(),
+        documentos: uploadedFiles.map(f => ({ name: f.name, size: f.size, type: f.type, dataUrl: f.dataUrl })),
+        baseCalculo: base,
+        aliquota: 0.02,
+        valorITBI: itbi,
+        historico: [
+          { data: new Date().toISOString(), evento: 'Solicitação enviada pelo cartório', status: 'enviado' }
+        ]
+      };
+    }
+
+    function enviarSolicitacao() {
+      if (!validateStep(4)) {
+        toast('Verifique os dados da transação', 'error');
+        return;
+      }
+      const data = getFormData();
+      const list = loadSolicitacoes();
+      list.unshift(data);
+      saveSolicitacoes(list);
+
+      document.getElementById('formSolicitacao').style.display = 'none';
+      document.getElementById('resultadoEnvio').style.display = 'block';
+      document.getElementById('resultadoEnvio').innerHTML = `
+        <div class="success-box">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
+          <h3 style="font-size:1.25rem;margin-bottom:8px">Solicitação enviada com sucesso!</h3>
+          <p style="color:var(--gray-600)">Protocolo gerado:</p>
+          <div class="protocol">${data.protocolo}</div>
+          <p style="color:var(--gray-500);font-size:0.9rem;margin-top:12px">
+            Na versão real, a Prefeitura receberá notificação por e-mail e o protocolo será gravado no banco de dados.
+          </p>
+          <div style="margin-top:24px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+            <button class="btn btn-primary" onclick="navigate('consultar'); document.getElementById('protConsulta').value='${data.protocolo}'; consultarProtocolo();">
+              Acompanhar Protocolo
+            </button>
+            <button class="btn btn-secondary" onclick="navigate('cartorio')">Ver minhas solicitações</button>
+            <button class="btn btn-outline" onclick="resetForm(); document.getElementById('formSolicitacao').style.display='block'; document.getElementById('resultadoEnvio').style.display='none';">
+              Nova solicitação
+            </button>
+          </div>
+        </div>
+      `;
+      toast('Solicitação enviada! Protocolo: ' + data.protocolo, 'success');
+      updateHomeStats();
+    }
+
+    function resetForm() {
+      currentStep = 1;
+      currentEditId = null;
+      uploadedFiles = [];
+      document.getElementById('formSolicitacao').reset();
+      document.getElementById('formSolicitacao').style.display = 'block';
+      document.getElementById('resultadoEnvio').style.display = 'none';
+      document.getElementById('fileList').innerHTML = '';
+      document.querySelectorAll('.field').forEach(f => f.classList.remove('has-error'));
+      document.querySelectorAll('input, select').forEach(el => el.classList.remove('error'));
+      const tipo = document.getElementById('tipoSolicitante');
+      if (tipo) tipo.value = 'contribuinte';
+      onTipoSolicitanteChange();
+      onTipoImovelChange();
+      updateStepUI();
+    }
+
+    // ===================== CONSULTA =====================
+    function renderListaProtocolos() {
+      const list = loadSolicitacoes();
+      const busca = (document.getElementById('protConsulta')?.value || '').trim().toLowerCase();
+      let filtered = list;
+      if (busca) {
+        filtered = list.filter(s =>
+          s.protocolo.toLowerCase().includes(busca) ||
+          (s.adquirente || '').toLowerCase().includes(busca) ||
+          (s.cartorio || '').toLowerCase().includes(busca) ||
+          (s.transmitente || '').toLowerCase().includes(busca) ||
+          (s.matricula || '').toLowerCase().includes(busca) ||
+          (s.cib || '').toLowerCase().includes(busca)
+        );
+      }
+
+      const countEl = document.getElementById('consultaListaCount');
+      if (countEl) {
+        countEl.textContent = filtered.length === list.length
+          ? `${list.length} protocolo(s) no sistema`
+          : `${filtered.length} de ${list.length} protocolo(s)`;
+      }
+
+      const tbody = document.getElementById('tabelaConsultaProtocolos');
+      if (!tbody) return;
+
+      if (!filtered.length) {
+        const msg = getRole() === 'prefeitura'
+          ? (loadSolicitacoes().length ? 'Nenhum protocolo encontrado com essa pesquisa.' : 'Nenhum protocolo cadastrado ainda.')
+          : (list.length ? 'Nenhum protocolo encontrado com essa pesquisa.' : 'Nenhuma solicitação sua ainda. Use “Solicitar ITBI” para criar a primeira.');
+        tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state">${msg}</div></td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(s => {
+        const [label, cls] = statusLabel(s.status);
+        const d = new Date(s.createdAt);
+        return `
+          <tr>
+            <td><strong>${s.protocolo}</strong></td>
+            <td>${s.cartorio || '—'}</td>
+            <td>${s.adquirente || '—'}</td>
+            <td>${formatMoney(s.valorTransacao)}</td>
+            <td><span class="status ${cls}">${label}</span></td>
+            <td>${d.toLocaleDateString('pt-BR')}</td>
+            <td>
+              <button class="btn btn-sm btn-primary" onclick="abrirProtocoloConsulta('${s.id}')">Ver detalhes</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function abrirProtocoloConsulta(id) {
+      const item = loadSolicitacoes().find(s => s.id === id);
+      if (!item) {
+        toast('Você não tem acesso a este protocolo', 'error');
+        return;
+      }
+      const input = document.getElementById('protConsulta');
+      if (input) input.value = item.protocolo;
+      prepareDocsCache(item);
+      const container = document.getElementById('consultaResultado');
+      container.innerHTML = renderDetalhe(item, false);
+      container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function consultarProtocolo() {
+      const prot = document.getElementById('protConsulta').value.trim().toUpperCase();
+      const list = loadSolicitacoes();
+      const container = document.getElementById('consultaResultado');
+
+      if (!prot) {
+        toast('Digite o número do protocolo ou selecione na lista abaixo', 'error');
+        renderListaProtocolos();
+        return;
+      }
+
+      const item = list.find(s => s.protocolo.toUpperCase() === prot);
+      if (!item) {
+        // Se existir no sistema mas não for do usuário
+        const existeOutro = loadSolicitacoes().find(s => s.protocolo.toUpperCase() === prot);
+        renderListaProtocolos();
+        container.innerHTML = `
+          <div class="info-box" style="background:var(--danger-bg);border-color:var(--danger-line);color:var(--danger)">
+            ${existeOutro && getRole() !== 'prefeitura'
+              ? 'Protocolo encontrado, mas pertence a outro solicitante. Você só pode ver as suas solicitações.'
+              : 'Protocolo não encontrado. Veja a lista das suas solicitações abaixo.'}
+          </div>
+        `;
+        return;
+      }
+      prepareDocsCache(item);
+      container.innerHTML = renderDetalhe(item, false);
+      renderListaProtocolos();
+    }
+
+    function statusLabel(s) {
+      const map = {
+        enviado: ['Enviado', 'status-enviado'],
+        analise: ['Em Análise', 'status-analise'],
+        docs: ['Aguardando Docs', 'status-docs'],
+        docs_encaminhado: ['Doc. Encaminhado', 'status-docs-enc'],
+        calculado: ['Calculado', 'status-calculado'],
+        guia: ['Guia Emitida', 'status-guia'],
+        comprovante_pago: ['Comprovante Pago', 'status-comprovante'],
+        concluido: ['Concluído', 'status-concluido'],
+        cancelado: ['Cancelado', 'status-cancelado']
+      };
+      return map[s] || [s, ''];
+    }
+
+    function renderDetalhe(item, showActions = true) {
+      const [label, cls] = statusLabel(item.status);
+      const timeline = (item.historico || []).map((h, i, arr) => {
+        const isLast = i === arr.length - 1;
+        const d = new Date(h.data);
+        return `
+          <div class="timeline-item ${isLast ? 'current' : 'done'}">
+            <div class="event">${h.evento}</div>
+            <div class="time">${d.toLocaleString('pt-BR')}</div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="form-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+            <div>
+              <div style="font-size:0.8rem;color:var(--gray-500)">Protocolo</div>
+              <div style="font-size:1.4rem;font-weight:800;color:var(--primary-text)">${item.protocolo}</div>
+            </div>
+            <span class="status ${cls}">${label}</span>
+          </div>
+          <div class="detail-grid">
+            <div class="detail-item"><div class="label">Cartório</div><div class="value">${item.cartorio}</div></div>
+            <div class="detail-item"><div class="label">Adquirente</div><div class="value">${item.adquirente}</div></div>
+            <div class="detail-item"><div class="label">Transmitente</div><div class="value">${item.transmitente}</div></div>
+            <div class="detail-item"><div class="label">Imóvel</div><div class="value">${item.tipoImovel || '—'}</div></div>
+            <div class="detail-item"><div class="label">CIB</div><div class="value">${item.cib || '—'}</div></div>
+            ${item.incra ? `<div class="detail-item"><div class="label">INCRA</div><div class="value">${item.incra}</div></div>` : ''}
+            ${item.cnd ? `<div class="detail-item"><div class="label">CND do contribuinte</div><div class="value">${textoCnd(item.cnd)}</div></div>` : ''}
+            <div class="detail-item"><div class="label">Matrícula</div><div class="value">${item.matricula || '—'}</div></div>
+            <div class="detail-item"><div class="label">Valor Declarado</div><div class="value">${formatMoney(item.valorTransacao)}</div></div>
+            <div class="detail-item"><div class="label">Dados do Imóvel</div><div class="value">${item.observacoes || '—'}</div></div>
+            <div class="detail-item"><div class="label">Valor a Tributar</div><div class="value highlight">${formatMoney(item.baseCalculo)}</div></div>
+            <div class="detail-item"><div class="label">ITBI</div><div class="value highlight">${formatMoney(item.valorITBI)}</div></div>
+          </div>
+          <h4 style="margin:20px 0 12px;font-size:0.95rem">Histórico</h4>
+          <div class="timeline">${timeline}</div>
+          <h4 style="margin:16px 0 8px;font-size:0.95rem">Documentos (${(item.documentos || []).length})</h4>
+          ${(item.documentos && item.documentos.length) ? `
+            <div class="file-list">
+              ${item.documentos.map((d, i) => `
+                <div class="file-item" style="${d.tipo === 'guia_anexada' ? 'border-color:var(--info-line);background:var(--info-bg)' : (d.tipo === 'doc_solicitado' ? 'border-color:var(--docs-line);background:var(--docs-bg)' : (d.tipo === 'comprovante_pagamento' ? 'border-color:var(--success);background:var(--success-bg)' : ''))}">
+                  <div class="file-icon" style="${d.tipo === 'guia_anexada' ? 'background:var(--info-bg);color:var(--info-text)' : (d.tipo === 'doc_solicitado' ? 'background:var(--docs-bg);color:var(--docs-text)' : (d.tipo === 'comprovante_pagamento' ? 'background:var(--success-bg);color:var(--success)' : ''))}">${d.tipo === 'guia_anexada' || d.tipo === 'comprovante_pagamento' || d.tipo === 'doc_solicitado' ? 'DOC' : (d.name || '').split('.').pop().toUpperCase().slice(0,3)}</div>
+                  <div>
+                    <div style="font-weight:600">${d.tipo === 'guia_anexada' ? 'Guia oficial anexada' : (d.tipo === 'doc_solicitado' ? 'Doc. solicitado — ' + d.name : d.tipo === 'cnd' ? 'CND do contribuinte — ' + d.name : (d.tipo === 'comprovante_pagamento' ? 'Guia paga / comprovante' : d.name))}</div>
+                    <div style="font-size:0.75rem;color:${d.tipo === 'guia_anexada' ? 'var(--info-text)' : (d.tipo === 'doc_solicitado' ? 'var(--docs-text)' : (d.tipo === 'comprovante_pagamento' ? 'var(--success)' : 'var(--gray-400)'))}">${d.tipo === 'guia_anexada' ? 'Anexada pela Prefeitura — disponível para download' : (d.tipo === 'doc_solicitado' ? 'Enviado pelo cartório/contribuinte' : (d.tipo === 'comprovante_pagamento' ? 'Comprovante de pagamento' : (d.size ? (d.size/1024).toFixed(1) + ' KB' : '')))}</div>
+                  </div>
+                  ${d.dataUrl ? `<button class="btn btn-sm btn-outline" onclick="downloadDocByIndex('${item.id}', ${i})">Baixar</button>` : '<span style="font-size:0.75rem;color:var(--gray-400)">Sem arquivo</span>'}
+                </div>
+              `).join('')}
+            </div>
+          ` : '<p style="color:var(--gray-400);font-size:0.9rem">Nenhum documento anexado.</p>'}
+          ${item.docsSolicitados ? `
+            <div style="margin-top:20px;padding:16px;background:var(--docs-bg);border-radius:10px;border:1px solid var(--docs-line)">
+              <strong style="color:var(--docs-text)">Documentos solicitados pela Prefeitura</strong>
+              <div style="font-size:0.9rem;margin:10px 0;padding:12px;background:var(--surface);border-radius:8px;white-space:pre-wrap;color:var(--gray-700)">${item.docsSolicitados}</div>
+              ${item.docsSolicitadosEm ? `<div style="font-size:0.75rem;color:var(--gray-400)">Solicitado em ${new Date(item.docsSolicitadosEm).toLocaleString('pt-BR')}</div>` : ''}
+            </div>
+          ` : ''}
+          ${item.status === 'docs' && getRole() !== 'prefeitura' ? `
+            <div style="margin-top:16px;padding:16px;background:var(--warning-bg);border-radius:10px;border:1px solid var(--warning-line)">
+              <strong>Enviar documentos solicitados</strong>
+              <p style="font-size:0.85rem;margin:8px 0 12px;color:var(--gray-600)">Anexe os documentos pedidos pela Prefeitura e clique em enviar. O status passará para <strong>Doc. Encaminhado</strong>.</p>
+              <input type="file" id="extraDocs_${item.id}" multiple accept=".pdf,.jpg,.jpeg,.png" style="margin-bottom:10px">
+              <button class="btn btn-primary btn-sm" onclick="enviarDocsExtras('${item.id}')">Enviar documentos</button>
+            </div>
+          ` : ''}
+          ${item.status === 'docs_encaminhado' ? `
+            <div style="margin-top:16px;padding:14px;background:var(--warning-bg);border-radius:10px;border:1px solid var(--warning-line)">
+              <strong style="color:var(--warning)">Documentos encaminhados</strong>
+              <p style="font-size:0.85rem;margin:6px 0 0;color:var(--gray-600)">Aguardando análise da Prefeitura.</p>
+            </div>
+          ` : ''}
+          ${item.guiaInformacoes ? `
+            <div style="margin-top:24px;padding:20px;background:var(--info-bg);border:2px solid var(--info-line);border-radius:12px">
+              <div style="font-size:0.75rem;font-weight:700;color:var(--info-text);letter-spacing:0.04em;margin-bottom:8px">GUIA DE INFORMAÇÕES — ITBI</div>
+              <div class="detail-grid" style="margin-bottom:12px">
+                <div class="detail-item"><div class="label">Valor Declarado</div><div class="value">${formatMoney(item.guiaInformacoes.valorDeclarado)}</div></div>
+                <div class="detail-item"><div class="label">Valor a Tributar</div><div class="value highlight">${formatMoney(item.guiaInformacoes.valorATributar)}</div></div>
+                <div class="detail-item"><div class="label">Alíquota</div><div class="value">${((item.guiaInformacoes.aliquota || 0.02) * 100).toFixed(2)}%</div></div>
+                <div class="detail-item"><div class="label">ITBI a Recolher</div><div class="value highlight">${formatMoney(item.guiaInformacoes.valorITBI)}</div></div>
+              </div>
+              <button class="btn btn-sm btn-outline" onclick="imprimirGuiaInformacoes('${item.id}')">Baixar / Imprimir Guia</button>
+            </div>
+          ` : ''}
+          ${item.comprovantePagamento ? `
+            <div style="margin-top:20px;padding:16px;background:var(--success-bg);border:2px solid var(--success);border-radius:12px">
+              <div style="font-size:0.75rem;font-weight:700;color:var(--success);letter-spacing:0.04em;margin-bottom:8px">COMPROVANTE DE PAGAMENTO</div>
+              <div class="file-item" style="border-color:var(--success);background:var(--surface)">
+                <div class="file-icon" style="background:var(--success-bg);color:var(--success)">DOC</div>
+                <div>
+                  <div style="font-weight:600">${item.comprovantePagamento.name}</div>
+                  <div style="font-size:0.75rem;color:var(--success)">Enviado em ${new Date(item.comprovantePagamento.enviadoEm).toLocaleString('pt-BR')}</div>
+                </div>
+                ${item.comprovantePagamento.dataUrl ? `<button class="btn btn-sm btn-outline" onclick="downloadComprovante('${item.id}')">Baixar</button>` : ''}
+              </div>
+              ${item.comprovantePagamento.obs ? `<div style="margin-top:10px;font-size:0.85rem;color:var(--gray-600)"><strong>Obs.:</strong> ${item.comprovantePagamento.obs}</div>` : ''}
+            </div>
+          ` : ''}
+          ${(item.status === 'guia' || item.status === 'calculado') && !item.comprovantePagamento && getRole() !== 'prefeitura' ? `
+            <div style="margin-top:20px;padding:16px;background:var(--warning-bg);border-radius:10px;border:1px solid var(--warning-line)">
+              <strong>Guia disponível para pagamento</strong>
+              <p style="font-size:0.85rem;margin:8px 0 12px;color:var(--gray-600)">
+                Baixe a guia, efetue o pagamento e anexe o <strong>comprovante</strong> abaixo para a Prefeitura concluir a quitação.
+              </p>
+              <div class="field">
+                <label>Comprovante de pagamento (PDF/imagem) <span class="req">*</span></label>
+                <input type="file" id="comprovanteInput_${item.id}" accept=".pdf,.jpg,.jpeg,.png">
+              </div>
+              <div class="field" style="margin-top:10px">
+                <label>Observação do pagamento (opcional)</label>
+                <textarea id="comprovanteObs_${item.id}" class="upper" placeholder="EX.: PAGO EM 09/10/2026 — BANCO X — AUTENTICAÇÃO 123456" style="min-height:70px"></textarea>
+              </div>
+              <button class="btn btn-primary btn-sm" style="margin-top:10px" onclick="enviarComprovantePagamento('${item.id}')">Enviar comprovante</button>
+            </div>
+          ` : ''}
+          ${item.certidaoQuitacao ? `
+            <div style="margin-top:24px;padding:20px;background:var(--success-bg);border:2px solid var(--success);border-radius:12px">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px">
+                <div style="flex:1;min-width:220px">
+                  <div style="font-size:0.75rem;font-weight:700;color:var(--success);letter-spacing:0.04em;margin-bottom:8px">CERTIDÃO DE QUITAÇÃO DE ITBI</div>
+                  <div style="font-size:0.85rem;font-weight:600;margin-bottom:4px">Código: ${item.certidaoQuitacao.codigo}</div>
+                  <div style="font-size:0.8rem;color:var(--gray-600);margin-bottom:10px">Emitida em ${new Date(item.certidaoQuitacao.emitidaEm).toLocaleString('pt-BR')}</div>
+                  <div style="font-size:0.8rem;font-weight:700;margin-bottom:4px">DADOS DO PAGAMENTO:</div>
+                  <div style="font-size:0.85rem;white-space:pre-wrap;background:var(--surface);padding:10px;border-radius:8px;border:1px solid var(--success-line)">${item.certidaoQuitacao.dadosPagamento}</div>
+                  <button class="btn btn-sm btn-outline" style="margin-top:12px" onclick="imprimirCertidao('${item.id}')">Imprimir / Salvar certidão</button>
+                </div>
+                <div style="text-align:center">
+                  <img src="${item.certidaoQuitacao.qrUrl}" alt="QR Code Certidão" width="160" height="160" style="border:4px solid white;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.1)">
+                  <div style="font-size:0.7rem;color:var(--gray-500);margin-top:6px">QR Code de verificação</div>
+                </div>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function imprimirCertidao(id) {
+      const item = loadSolicitacoes().find(s => s.id === id);
+      if (!item || !item.certidaoQuitacao) return;
+      const c = item.certidaoQuitacao;
+      const w = window.open('', '_blank', 'width=700,height=900');
+      w.document.write(`<!DOCTYPE html><html><head><title>Certidão ${c.codigo}</title>
+        <style>
+          body{font-family:Arial,sans-serif;padding:40px;color:#111;max-width:640px;margin:0 auto}
+          h1{font-size:18px;text-align:center;margin-bottom:4px}
+          .sub{text-align:center;font-size:12px;color:#555;margin-bottom:24px}
+          pre{white-space:pre-wrap;font-size:13px;line-height:1.5;background:#f8fafc;padding:16px;border:1px solid #e2e8f0;border-radius:8px}
+          .qr{text-align:center;margin-top:24px}
+          .qr img{border:1px solid #ddd}
+          .foot{margin-top:24px;font-size:11px;color:#666;text-align:center}
+          @media print{button{display:none}}
+        </style></head><body>
+        <h1>CERTIDÃO DE QUITAÇÃO DE ITBI</h1>
+        <div class="sub">ITBI Digital — Integração Cartório × Prefeitura</div>
+        <pre>${c.texto.replace(/</g,'&lt;')}</pre>
+        <div class="qr"><img src="${c.qrUrl}" width="180" height="180"><br>Código: ${c.codigo}</div>
+        <div class="foot">Documento gerado eletronicamente. Válido mediante conferência do QR Code.</div>
+        <div style="text-align:center;margin-top:20px"><button onclick="window.print()">Imprimir</button></div>
+        </body></html>`);
+      w.document.close();
+    }
+
+    // Cache de dataUrls para o onclick do botão de download
+    const itemDocs = {};
+    function prepareDocsCache(item) {
+      itemDocs[item.id] = (item.documentos || []).map(d => d.dataUrl || null);
+    }
+
+    // ===================== TABELAS =====================
+    function renderCartorio() {
+      const list = loadSolicitacoes();
+      const status = document.getElementById('filtroCartorioStatus').value;
+      const busca = document.getElementById('filtroCartorioBusca').value.toLowerCase();
+      let filtered = list;
+      if (status) filtered = filtered.filter(s => s.status === status);
+      if (busca) filtered = filtered.filter(s =>
+        s.protocolo.toLowerCase().includes(busca) ||
+        s.adquirente.toLowerCase().includes(busca)
+      );
+
+      const tbody = document.getElementById('tabelaCartorio');
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state">Nenhuma solicitação encontrada.<br><button class="btn btn-primary btn-sm" style="margin-top:12px" onclick="navigate('solicitar')">Criar primeira solicitação</button></div></td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(s => {
+        const [label, cls] = statusLabel(s.status);
+        const d = new Date(s.createdAt);
+        return `
+          <tr>
+            <td><strong>${s.protocolo}</strong></td>
+            <td>${s.adquirente}</td>
+            <td>${formatMoney(s.valorTransacao)}</td>
+            <td><span class="status ${cls}">${label}</span></td>
+            <td>${d.toLocaleDateString('pt-BR')}</td>
+            <td><button class="btn btn-sm btn-outline" onclick="openDetalhe('${s.id}')">Ver</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderPrefeitura() {
+      const list = loadSolicitacoes();
+      const status = document.getElementById('filtroPrefStatus').value;
+      const busca = document.getElementById('filtroPrefBusca').value.toLowerCase();
+      let filtered = list;
+      if (status) filtered = filtered.filter(s => s.status === status);
+      if (busca) filtered = filtered.filter(s =>
+        s.protocolo.toLowerCase().includes(busca) ||
+        s.cartorio.toLowerCase().includes(busca) ||
+        s.adquirente.toLowerCase().includes(busca)
+      );
+
+      document.getElementById('prefAguardando').textContent = list.filter(s => s.status === 'enviado').length;
+      document.getElementById('prefAnalise').textContent = list.filter(s => s.status === 'analise').length;
+      document.getElementById('prefGuias').textContent = list.filter(s => s.status === 'guia' || s.status === 'comprovante_pago').length;
+      document.getElementById('prefConcluidas').textContent = list.filter(s => s.status === 'concluido' && new Date(s.updatedAt).toISOString().slice(0, 7) === new Date().toISOString().slice(0, 7)).length;
+
+      const tbody = document.getElementById('tabelaPrefeitura');
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state">Nenhuma solicitação encontrada.</div></td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(s => {
+        const [label, cls] = statusLabel(s.status);
+        const d = new Date(s.createdAt);
+        return `
+          <tr>
+            <td><strong>${s.protocolo}</strong></td>
+            <td>${s.cartorio}</td>
+            <td>${s.adquirente}</td>
+            <td>${formatMoney(s.valorTransacao)}</td>
+            <td><span class="status ${cls}">${label}</span></td>
+            <td>${d.toLocaleDateString('pt-BR')}</td>
+            <td>
+              <button class="btn btn-sm btn-primary" onclick="openAnalise('${s.id}')">Analisar</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateHomeStats() {
+      const list = loadSolicitacoes();
+      document.getElementById('statTotal').textContent = list.length;
+      document.getElementById('statAnalise').textContent = list.filter(s => s.status === 'analise' || s.status === 'enviado').length;
+      document.getElementById('statGuias').textContent = list.filter(s => s.status === 'guia').length;
+      document.getElementById('statConcluidas').textContent = list.filter(s => s.status === 'concluido').length;
+    }
+
+    // ===================== MODAL / AÇÕES PREFEITURA =====================
+    function openDetalhe(id) {
+      const item = loadSolicitacoes().find(s => s.id === id);
+      if (!item) {
+        toast('Você não tem acesso a este protocolo', 'error');
+        return;
+      }
+      prepareDocsCache(item);
+      document.getElementById('modalTitle').textContent = item.protocolo;
+      document.getElementById('modalBody').innerHTML = renderDetalhe(item, false);
+      document.getElementById('modalFooter').innerHTML = `<button class="btn btn-secondary" onclick="closeModal()">Fechar</button>`;
+      document.getElementById('modal').classList.add('open');
+    }
+
+    function solicitarDocumentos(id) {
+      const texto = ((document.getElementById('docsPedido') || {}).value || '').trim().toUpperCase();
+      if (!texto) {
+        toast('Descreva quais documentos devem ser enviados', 'error');
+        document.getElementById('docsPedido')?.focus();
+        return;
+      }
+      const list = loadSolicitacoes();
+      const idx = findSolicitacaoIndex(list, id);
+      if (idx === -1) {
+        toast('Solicitação não encontrada', 'error');
+        return;
+      }
+      list[idx].docsSolicitados = texto;
+      list[idx].docsSolicitadosEm = new Date().toISOString();
+      list[idx].status = 'docs';
+      list[idx].updatedAt = new Date().toISOString();
+      list[idx].historico = list[idx].historico || [];
+      list[idx].historico.push({
+        data: new Date().toISOString(),
+        evento: 'Documentos solicitados pela Prefeitura: ' + texto.substring(0, 120) + (texto.length > 120 ? '…' : ''),
+        status: 'docs'
+      });
+      saveSolicitacoes(list);
+      closeModal();
+      renderPrefeitura();
+      renderCartorio();
+      renderListaProtocolos();
+      updateHomeStats();
+      toast('Documentos solicitados. Status: Aguardando Docs', 'success');
+    }
+
+    function enviarDocsExtras(id) {
+      if (getRole() === 'prefeitura') {
+        toast('Apenas cartório/contribuinte envia os documentos', 'error');
+        return;
+      }
+      const own = loadSolicitacoes().find(s => String(s.id) === String(id));
+      if (!own) {
+        toast('Você não tem acesso a este protocolo', 'error');
+        return;
+      }
+      const input = document.getElementById('extraDocs_' + id);
+      if (!input || !input.files || !input.files.length) {
+        toast('Selecione ao menos um arquivo', 'error');
+        return;
+      }
+      const files = Array.from(input.files).filter(f => {
+        if (f.size > 10 * 1024 * 1024) {
+          toast(`${f.name} excede 10 MB e foi ignorado`, 'error');
+          return false;
+        }
+        return true;
+      });
+      if (!files.length) {
+        toast('Nenhum arquivo válido selecionado', 'error');
+        return;
+      }
+
+      let pending = files.length;
+      const loaded = [];
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          loaded.push({
+            name: file.name,
+            size: file.size,
+            type: file.type,
+            dataUrl: ev.target.result,
+            tipo: 'doc_solicitado'
+          });
+          pending--;
+          if (pending === 0) {
+            const list = loadSolicitacoes();
+            const idx = findSolicitacaoIndex(list, id);
+            if (idx === -1) {
+              toast('Solicitação não encontrada', 'error');
+              return;
+            }
+            list[idx].documentos = list[idx].documentos || [];
+            loaded.forEach(d => list[idx].documentos.push(d));
+            list[idx].status = 'docs_encaminhado';
+            list[idx].updatedAt = new Date().toISOString();
+            list[idx].historico = list[idx].historico || [];
+            list[idx].historico.push({
+              data: new Date().toISOString(),
+              evento: `Documentos encaminhados (${loaded.length} arquivo(s)): ` + loaded.map(d => d.name).join(', '),
+              status: 'docs_encaminhado'
+            });
+            saveSolicitacoes(list);
+            const check = findSolicitacao(loadSolicitacoes(), id);
+            if (!check || check.status !== 'docs_encaminhado') {
+              toast('Erro ao gravar envio. Tente novamente.', 'error');
+              return;
+            }
+            toast('Documentos enviados! Status: Doc. Encaminhado', 'success');
+            renderCartorio();
+            renderListaProtocolos();
+            renderPrefeitura();
+            updateHomeStats();
+            if (document.getElementById('modal')?.classList.contains('open')) {
+              closeModal();
+              setTimeout(() => openDetalhe(id), 200);
+            } else {
+              const container = document.getElementById('consultaResultado');
+              if (container) {
+                const item = loadSolicitacoes().find(s => String(s.id) === String(id));
+                if (item) {
+                  prepareDocsCache(item);
+                  container.innerHTML = renderDetalhe(item, false);
+                }
+              }
+            }
+          }
+        };
+        reader.onerror = () => {
+          pending--;
+          toast('Erro ao ler ' + file.name, 'error');
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function openAnalise(id) {
+      const item = loadSolicitacoes().find(s => s.id === id);
+      if (!item) return;
+      prepareDocsCache(item);
+      document.getElementById('modalTitle').textContent = `Análise — ${item.protocolo}`;
+
+      let extraHtml = '';
+      if (item.status === 'enviado' || item.status === 'analise' || item.status === 'docs' || item.status === 'docs_encaminhado') {
+        extraHtml = `
+          <div class="form-card" style="margin-top:16px;border-color:var(--docs-line);background:var(--docs-bg)">
+            <div class="form-section-title" style="color:var(--docs-text)">Solicitar documentos ao cartório/contribuinte</div>
+            <div class="field">
+              <label>Quais documentos devem ser enviados? <span class="req">*</span></label>
+              <textarea id="docsPedido" class="upper" placeholder="EX.: 1) CÓPIA DA MATRÍCULA ATUALIZADA&#10;2) CONTRATO DE COMPRA E VENDA ASSINADO&#10;3) DOCUMENTO DE IDENTIDADE DAS PARTES" style="min-height:100px">${item.docsSolicitados || ''}</textarea>
+              <span class="hint">Descreva claramente os documentos. O solicitante verá este texto na área dele.</span>
+            </div>
+            <button type="button" class="btn btn-secondary" style="margin-top:8px" onclick="solicitarDocumentos('${id}')">Solicitar Documentos</button>
+          </div>
+          <div class="form-card" style="margin-top:16px">
+            <div class="form-section-title">Ações da Prefeitura — Cálculo da Guia</div>
+            <div class="grid">
+              <div class="field">
+                <label>Valor a Tributar (R$) <span class="req">*</span></label>
+                <input type="text" id="modalBase" value="${maskMoney(String(Math.round((item.baseCalculo || item.valorTransacao || 0) * 100)))}">
+                <span class="hint">Valor definido pela Prefeitura para cálculo do ITBI</span>
+              </div>
+              <div class="field">
+                <label>Alíquota (%)</label>
+                <input type="number" id="modalAliquota" value="${((item.aliquota || 0.02) * 100).toFixed(2)}" step="0.01" min="0" max="10">
+              </div>
+            </div>
+            <div class="field" style="margin-top:12px">
+              <label>Observação da análise</label>
+              <textarea id="modalObs" class="upper" placeholder="NOTAS INTERNAS DA PREFEITURA..."></textarea>
+            </div>
+            <div style="margin-top:16px">
+              <button type="button" class="btn btn-primary" onclick="calcularGuiaPreview('${id}')">CALCULAR GUIA</button>
+            </div>
+            <div id="resultadoCalculoGuia" style="display:none;margin-top:18px;padding:18px;background:var(--info-bg);border:2px solid var(--info-line);border-radius:12px">
+              <div style="font-size:0.75rem;font-weight:700;color:var(--info-text);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:8px">Valor da Guia (ITBI)</div>
+              <div id="valorGuiaCalculado" style="font-size:1.75rem;font-weight:800;color:var(--primary-text);letter-spacing:-0.02em">R$ 0,00</div>
+              <div id="detalheCalculoGuia" style="font-size:0.85rem;color:var(--gray-500);margin-top:6px"></div>
+            </div>
+            <div id="blocoAnexoGuia" style="display:none;margin-top:18px;padding-top:16px;border-top:1px solid var(--gray-100)">
+              <div style="padding:16px;background:var(--warning-bg);border:1px solid var(--warning-line);border-radius:10px;margin-bottom:16px">
+                <div class="field">
+                  <label>O contribuinte apresentou a Certidão Negativa de Débitos (CND)? <span class="req">*</span></label>
+                  <select id="cndResposta" onchange="onCndChange()">
+                    <option value="">Selecione</option>
+                    <option value="sim">SIM — CND conferida</option>
+                    <option value="nao">NÃO</option>
+                  </select>
+                </div>
+                <div id="cndDados" class="grid" style="display:none;margin-top:12px">
+                  <div class="field"><label>Número da CND <span class="req">*</span></label><input type="text" id="cndNumero" class="upper"></div>
+                  <div class="field"><label>Válida até <span class="req">*</span></label><input type="date" id="cndValidade"></div>
+                  <div class="field full"><label>Anexar CND (opcional)</label><input type="file" id="cndArquivo" accept=".pdf,.jpg,.jpeg,.png"></div>
+                </div>
+                <div id="cndPendente" style="display:none;margin-top:12px">
+                  <p style="font-size:0.85rem;margin-bottom:8px">Sem a CND a guia não é enviada.</p>
+                  <button type="button" class="btn btn-sm btn-secondary" onclick="pedirCnd('${id}')">Solicitar CND ao contribuinte</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>Anexar Guia (PDF/imagem)</label>
+                <input type="file" id="anexoGuiaInput" accept=".pdf,.jpg,.jpeg,.png">
+                <span class="hint">Opcional: anexe a guia oficial gerada pelo sistema da Prefeitura</span>
+              </div>
+              <div style="margin-top:16px">
+                <button type="button" class="btn btn-success" onclick="calcularEEmitir('${id}')">GERAR GUIA DE INFORMAÇÃO / ENVIAR</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Quando já emitiu a guia ou comprovante foi enviado: aguarda ou conclui
+      if (item.status === 'guia' || item.status === 'calculado' || item.status === 'comprovante_pago') {
+        const jaQuitado = item.certidaoQuitacao;
+        const temComp = !!item.comprovantePagamento || item.status === 'comprovante_pago';
+        extraHtml += `
+          <div class="form-card" style="margin-top:16px;border-color:${temComp ? 'var(--success)' : 'var(--warning)'};background:${temComp ? 'var(--success-bg)' : 'var(--warning-bg)'}">
+            <div class="form-section-title" style="color:${temComp ? 'var(--success)' : 'var(--warning)'}">
+              ${jaQuitado ? '✓ Certidão de Quitação' : (temComp ? '✓ Comprovante recebido — concluir quitação' : 'Aguardando comprovante de pagamento')}
+            </div>
+            ${!temComp && !jaQuitado ? `
+              <p style="font-size:0.9rem;color:var(--gray-600);margin-bottom:8px">
+                O cartório/contribuinte deve baixar a guia, pagar e enviar o comprovante. Depois você poderá gerar a certidão de quitação.
+              </p>
+            ` : ''}
+            ${temComp && !jaQuitado ? `
+              <p style="font-size:0.9rem;color:var(--gray-600);margin-bottom:12px">
+                Comprovante anexado pelo solicitante. Confira o arquivo e conclua a quitação.
+              </p>
+              <div class="file-item" style="border-color:var(--success);background:var(--surface);margin-bottom:12px">
+                <div class="file-icon" style="background:var(--success-bg);color:var(--success)">DOC</div>
+                <div>
+                  <div style="font-weight:600">${item.comprovantePagamento.name}</div>
+                  <div style="font-size:0.75rem;color:var(--success)">Enviado em ${new Date(item.comprovantePagamento.enviadoEm).toLocaleString('pt-BR')}</div>
+                </div>
+                ${item.comprovantePagamento.dataUrl ? `<button class="btn btn-sm btn-outline" onclick="downloadComprovante('${item.id}')">Baixar comprovante</button>` : ''}
+              </div>
+              ${item.comprovantePagamento.obs ? `<div style="font-size:0.85rem;margin-bottom:12px;padding:10px;background:var(--surface);border-radius:8px"><strong>Obs. do pagamento:</strong> ${item.comprovantePagamento.obs}</div>` : ''}
+              <div class="field">
+                <label>Observação da Prefeitura (opcional)</label>
+                <textarea id="dadosPagamento" class="upper" placeholder="CONFIRMAÇÃO INTERNA, SE NECESSÁRIO..." style="min-height:70px"></textarea>
+              </div>
+            ` : ''}
+            ${jaQuitado ? `
+              <div style="padding:14px;background:var(--surface);border-radius:8px;border:1px solid var(--success-line)">
+                <div style="font-size:0.75rem;color:var(--success);font-weight:700;margin-bottom:6px">CERTIDÃO JÁ EMITIDA</div>
+                <div style="font-size:0.9rem;white-space:pre-wrap">${jaQuitado.dadosPagamento || jaQuitado.codigo}</div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      document.getElementById('modalBody').innerHTML = `
+        ${renderDetalhe(item, false)}
+        ${extraHtml}
+      `;
+
+      const actions = [];
+      if (item.status === 'enviado' || item.status === 'analise') {
+        actions.push(`<button class="btn btn-secondary" onclick="atualizarStatus('${id}','analise')">Marcar Em Análise</button>`);
+      }
+      if (item.status === 'docs' || item.status === 'docs_encaminhado') {
+        actions.push(`<button class="btn btn-secondary" onclick="atualizarStatus('${id}','analise')">Voltar para Análise</button>`);
+      }
+      if ((item.status === 'calculado' || item.status === 'guia' || item.status === 'comprovante_pago') && (item.comprovantePagamento || item.certidaoQuitacao)) {
+        actions.push(`<button class="btn btn-success" onclick="concluirComGuiaPaga('${id}')">✓ Gerar Certidão de Quitação e Concluir</button>`);
+      }
+      if (item.status !== 'concluido' && item.status !== 'cancelado') {
+        actions.push(`<button class="btn btn-secondary" style="color:var(--danger)" onclick="atualizarStatus('${id}','cancelado')">Cancelar</button>`);
+      }
+      actions.push(`<button class="btn btn-secondary" onclick="closeModal()">Fechar</button>`);
+      document.getElementById('modalFooter').innerHTML = actions.join('');
+      document.getElementById('modal').classList.add('open');
+      const modalBaseEl = document.getElementById('modalBase');
+      if (modalBaseEl) {
+        modalBaseEl.addEventListener('input', e => { e.target.value = maskMoney(e.target.value); });
+      }
+    }
+
+    function downloadComprovante(id) {
+      const item = loadSolicitacoes().find(s => s.id === id);
+      if (!item || !item.comprovantePagamento || !item.comprovantePagamento.dataUrl) {
+        toast('Comprovante não disponível', 'error');
+        return;
+      }
+      downloadDoc(item.comprovantePagamento.dataUrl, item.comprovantePagamento.name || 'comprovante');
+    }
+
+    function enviarComprovantePagamento(id) {
+      if (getRole() === 'prefeitura') {
+        toast('Apenas cartório/contribuinte envia o comprovante', 'error');
+        return;
+      }
+      // Só o dono da solicitação
+      const own = loadSolicitacoes().find(s => s.id === id);
+      if (!own) {
+        toast('Você não tem acesso a este protocolo', 'error');
+        return;
+      }
+      const input = document.getElementById('comprovanteInput_' + id);
+      if (!input || !input.files || !input.files.length) {
+        toast('Selecione o arquivo do comprovante de pagamento', 'error');
+        return;
+      }
+      const file = input.files[0];
+      if (file.size > 10 * 1024 * 1024) {
+        toast('Arquivo excede 10 MB', 'error');
+        return;
+      }
+      const obs = ((document.getElementById('comprovanteObs_' + id) || {}).value || '').trim().toUpperCase();
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const list = loadSolicitacoes();
+        const idx = findSolicitacaoIndex(list, id);
+        if (idx === -1) {
+          toast('Solicitação não encontrada. Tente novamente.', 'error');
+          return;
+        }
+        list[idx].comprovantePagamento = {
+          name: file.name,
+          size: file.size,
+          type: file.type,
+          dataUrl: ev.target.result,
+          obs,
+          enviadoEm: new Date().toISOString()
+        };
+        list[idx].documentos = list[idx].documentos || [];
+        list[idx].documentos.push({
+          name: file.name,
+          size: file.size,
+          type: file.type,
+          dataUrl: ev.target.result,
+          tipo: 'comprovante_pagamento'
+        });
+        list[idx].status = 'comprovante_pago';
+        list[idx].updatedAt = new Date().toISOString();
+        list[idx].historico = list[idx].historico || [];
+        list[idx].historico.push({
+          data: new Date().toISOString(),
+          evento: 'Comprovante de pagamento enviado — status: Comprovante Pago' + (obs ? ' — ' + obs : ''),
+          status: 'comprovante_pago'
+        });
+        saveSolicitacoes(list);
+
+        // Confirma gravação
+        const check = findSolicitacao(loadSolicitacoes(), id);
+        if (!check || check.status !== 'comprovante_pago') {
+          toast('Erro ao gravar status. Tente novamente.', 'error');
+          return;
+        }
+
+        toast('Comprovante enviado! Status atualizado: Comprovante Pago', 'success');
+        renderCartorio();
+        renderListaProtocolos();
+        renderPrefeitura();
+        updateHomeStats();
+        if (document.getElementById('modal').classList.contains('open')) {
+          closeModal();
+          setTimeout(() => openDetalhe(id), 200);
+        } else {
+          const container = document.getElementById('consultaResultado');
+          if (container) {
+            const item = loadSolicitacoes().find(s => String(s.id) === String(id));
+            if (item) {
+              prepareDocsCache(item);
+              container.innerHTML = renderDetalhe(item, false);
+            }
+          }
+        }
+      };
+      reader.onerror = () => toast('Erro ao ler o arquivo do comprovante', 'error');
+      reader.readAsDataURL(file);
+    }
+
+    function concluirComGuiaPaga(id) {
+      const list = loadSolicitacoes();
+      const idx = list.findIndex(s => s.id === id);
+      if (idx === -1) return;
+      const item = list[idx];
+
+      // Se já tem certidão, só conclui
+      if (item.certidaoQuitacao) {
+        item.status = 'concluido';
+        item.updatedAt = new Date().toISOString();
+        item.historico = item.historico || [];
+        item.historico.push({
+          data: new Date().toISOString(),
+          evento: 'Processo concluído — certidão de quitação já emitida',
+          status: 'concluido'
+        });
+        saveSolicitacoes(list);
+        closeModal();
+        renderPrefeitura();
+        renderCartorio();
+        updateHomeStats();
+        toast('Processo concluído!', 'success');
+        return;
+      }
+
+      if (!item.comprovantePagamento) {
+        toast('Aguarde o envio do comprovante pelo cartório/contribuinte', 'error');
+        return;
+      }
+
+      const dadosEl = document.getElementById('dadosPagamento');
+      const obsPref = (dadosEl ? dadosEl.value : '').trim().toUpperCase();
+      const dadosPagamento = [
+        'Comprovante: ' + (item.comprovantePagamento.name || 'arquivo'),
+        'Enviado em: ' + new Date(item.comprovantePagamento.enviadoEm).toLocaleString('pt-BR'),
+        item.comprovantePagamento.obs ? ('Obs. solicitante: ' + item.comprovantePagamento.obs) : '',
+        obsPref ? ('Obs. Prefeitura: ' + obsPref) : ''
+      ].filter(Boolean).join('\n');
+
+      const agora = new Date();
+      const dataStr = agora.toLocaleString('pt-BR');
+      const codigoVerificacao = 'CQ-' + item.protocolo.replace('ITBI-', '') + '-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+
+      const textoCertidao = [
+        'CERTIDÃO DE QUITAÇÃO DE ITBI',
+        '================================',
+        'Protocolo: ' + item.protocolo,
+        'Código: ' + codigoVerificacao,
+        'Adquirente: ' + (item.adquirente || ''),
+        'CPF/CNPJ: ' + (item.cpfAdquirente || ''),
+        'Transmitente: ' + (item.transmitente || ''),
+        'Imóvel: ' + (item.tipoImovel || '—'),
+        'CIB: ' + (item.cib || '—'),
+        ...(item.incra ? ['INCRA: ' + item.incra] : []),
+        ...(item.cnd ? ['CND do contribuinte: ' + textoCnd(item.cnd)] : []),
+        'Endereço: ' + (item.endereco || ''),
+        'Matrícula: ' + (item.matricula || 'NÃO INFORMADA'),
+        'Valor Declarado: ' + formatMoney(item.valorTransacao),
+        'Valor a Tributar: ' + formatMoney(item.baseCalculo),
+        'ITBI: ' + formatMoney(item.valorITBI),
+        'Alíquota: ' + ((item.aliquota || 0.02) * 100).toFixed(2) + '%',
+        '--------------------------------',
+        'DADOS DO PAGAMENTO:',
+        dadosPagamento,
+        '--------------------------------',
+        'Emitida em: ' + dataStr,
+        'Status: QUITADO',
+        '================================'
+      ].join('\n');
+
+      // QR Code via API pública (sem dependência extra)
+      const qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&ecc=M&data=' + encodeURIComponent(
+        'ITBI DIGITAL - CERTIDAO DE QUITACAO\n' +
+        'Protocolo: ' + item.protocolo + '\n' +
+        'Codigo: ' + codigoVerificacao + '\n' +
+        'ITBI: ' + formatMoney(item.valorITBI) + '\n' +
+        'Status: QUITADO\n' +
+        dadosPagamento.substring(0, 200)
+      );
+
+      item.certidaoQuitacao = {
+        codigo: codigoVerificacao,
+        dadosPagamento,
+        texto: textoCertidao,
+        qrUrl,
+        emitidaEm: agora.toISOString()
+      };
+      item.status = 'concluido';
+      item.updatedAt = agora.toISOString();
+      item.historico = item.historico || [];
+      item.historico.push({
+        data: agora.toISOString(),
+        evento: 'Certidão de Quitação emitida (' + codigoVerificacao + ') — processo concluído',
+        status: 'concluido'
+      });
+
+      saveSolicitacoes(list);
+      closeModal();
+      renderPrefeitura();
+      renderCartorio();
+      updateHomeStats();
+      toast('Certidão de Quitação gerada! Cartório já pode visualizar o QR Code.', 'success');
+
+      // Abre automaticamente a certidão
+      setTimeout(() => openDetalhe(id), 400);
+    }
+
+    function atualizarStatus(id, novoStatus) {
+      if (novoStatus === 'cancelado' && !confirm('Cancelar esta solicitação?')) return;
+      const list = loadSolicitacoes();
+      const idx = findSolicitacaoIndex(list, id);
+      if (idx === -1) {
+        toast('Solicitação não encontrada', 'error');
+        return;
+      }
+      const eventos = {
+        analise: 'Solicitação em análise pela Prefeitura',
+        docs: 'Documentos adicionais solicitados',
+        docs_encaminhado: 'Documentos encaminhados pelo solicitante',
+        calculado: 'Cálculo do ITBI realizado',
+        guia: 'Guia de recolhimento emitida',
+        comprovante_pago: 'Comprovante de pagamento recebido',
+        concluido: 'Processo concluído — liberado para registro',
+        cancelado: 'Solicitação cancelada'
+      };
+      list[idx].status = novoStatus;
+      list[idx].updatedAt = new Date().toISOString();
+      list[idx].historico = list[idx].historico || [];
+      list[idx].historico.push({
+        data: new Date().toISOString(),
+        evento: eventos[novoStatus] || 'Status atualizado',
+        status: novoStatus
+      });
+      saveSolicitacoes(list);
+      closeModal();
+      renderPrefeitura();
+      renderCartorio();
+      renderListaProtocolos();
+      updateHomeStats();
+      toast('Status atualizado para: ' + statusLabel(novoStatus)[0], 'success');
+    }
+
+    function onCndChange() {
+      const r = document.getElementById('cndResposta').value;
+      document.getElementById('cndDados').style.display = r === 'sim' ? '' : 'none';
+      document.getElementById('cndPendente').style.display = r === 'nao' ? '' : 'none';
+    }
+
+    function pedirCnd(id) {
+      const campo = document.getElementById('docsPedido');
+      campo.value = 'CERTIDÃO NEGATIVA DE DÉBITOS (CND) DO CONTRIBUINTE';
+      solicitarDocumentos(id);
+    }
+
+    function textoCnd(cnd) {
+      return `Nº ${cnd.numero} — válida até ${cnd.validade.split('-').reverse().join('/')}`;
+    }
+
+    function lerArquivo(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = ev => resolve(ev.target.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function calcularGuiaPreview(id) {
+      const baseEl = document.getElementById('modalBase');
+      const aliEl = document.getElementById('modalAliquota');
+      if (!baseEl || !aliEl) return;
+      const base = parseMoney(baseEl.value);
+      const aliquota = parseFloat(aliEl.value) / 100 || 0.02;
+      if (base <= 0) {
+        toast('Informe o Valor a Tributar', 'error');
+        return;
+      }
+      const itbi = base * aliquota;
+      const box = document.getElementById('resultadoCalculoGuia');
+      const valorEl = document.getElementById('valorGuiaCalculado');
+      const detEl = document.getElementById('detalheCalculoGuia');
+      const anexo = document.getElementById('blocoAnexoGuia');
+      if (valorEl) valorEl.textContent = formatMoney(itbi);
+      if (detEl) {
+        detEl.textContent = `Valor a Tributar ${formatMoney(base)} × Alíquota ${(aliquota * 100).toFixed(2)}% = ITBI ${formatMoney(itbi)}`;
+      }
+      if (box) box.style.display = 'block';
+      if (anexo) anexo.style.display = 'block';
+      // guarda preview na memória temporária do modal
+      window._guiaPreview = { id, base, aliquota, itbi };
+      toast('Cálculo realizado. Valor da guia: ' + formatMoney(itbi), 'success');
+    }
+
+    async function calcularEEmitir(id) {
+      const list = loadSolicitacoes();
+      const idx = list.findIndex(s => s.id === id);
+      if (idx === -1) return;
+      const item = list[idx];
+
+      // Se não calculou ainda, calcula agora
+      if (!window._guiaPreview || window._guiaPreview.id !== id) {
+        calcularGuiaPreview(id);
+      }
+
+      const base = parseMoney(document.getElementById('modalBase').value);
+      if (base <= 0) {
+        toast('Informe o Valor a Tributar e clique em CALCULAR GUIA', 'error');
+        return;
+      }
+      const aliquota = parseFloat(document.getElementById('modalAliquota').value) / 100 || 0.02;
+      const itbi = base * aliquota;
+      const obs = ((document.getElementById('modalObs') || {}).value || '').trim().toUpperCase();
+      const agora = new Date();
+      const dataStr = agora.toLocaleString('pt-BR');
+
+      if (document.getElementById('cndResposta').value !== 'sim') {
+        toast('Confirme a CND do contribuinte antes de enviar a guia', 'error');
+        return;
+      }
+      const cnd = {
+        numero: document.getElementById('cndNumero').value.trim(),
+        validade: document.getElementById('cndValidade').value,
+        confirmadaEm: agora.toISOString()
+      };
+      if (!cnd.numero || !cnd.validade) {
+        toast('Informe o número e a validade da CND', 'error');
+        return;
+      }
+      if (cnd.validade < agora.toLocaleDateString('sv')) {
+        toast('CND vencida. Solicite uma nova ao contribuinte', 'error');
+        return;
+      }
+
+      // Guia de Informações com todos os dados
+      const textoGuia = [
+        'GUIA DE INFORMAÇÕES — ITBI',
+        '================================',
+        'Protocolo: ' + item.protocolo,
+        'Data de emissão: ' + dataStr,
+        '--------------------------------',
+        'CARTÓRIO: ' + (item.cartorio || ''),
+        'Responsável: ' + (item.responsavel || ''),
+        'E-mail: ' + (item.email || ''),
+        '--------------------------------',
+        'ADQUIRENTE: ' + (item.adquirente || ''),
+        'CPF/CNPJ Adq.: ' + (item.cpfAdquirente || ''),
+        'TRANSMITENTE: ' + (item.transmitente || ''),
+        'CPF/CNPJ Trans.: ' + (item.cpfTransmitente || ''),
+        '--------------------------------',
+        'IMÓVEL',
+        'Imóvel: ' + (item.tipoImovel || '—'),
+        'CIB: ' + (item.cib || '—'),
+        item.incra ? 'INCRA: ' + item.incra : '',
+        'CND do contribuinte: ' + textoCnd(cnd),
+        'Endereço: ' + (item.endereco || ''),
+        'Matrícula: ' + (item.matricula || 'NÃO INFORMADA'),
+        'Inscrição: ' + (item.inscricao || '—'),
+        'Área: ' + (item.area || '—'),
+        'Dados do Imóvel: ' + (item.observacoes || '—'),
+        '--------------------------------',
+        'TRANSAÇÃO',
+        'Tipo: ' + (item.tipoTransmissao || ''),
+        'Valor Declarado: ' + formatMoney(item.valorTransacao),
+        'Valor a Tributar: ' + formatMoney(base),
+        'Alíquota: ' + (aliquota * 100).toFixed(2) + '%',
+        'ITBI A RECOLHER: ' + formatMoney(itbi),
+        '--------------------------------',
+        obs ? ('Obs. Prefeitura: ' + obs) : '',
+        '================================',
+        'Status: GUIA EMITIDA — AGUARDANDO PAGAMENTO'
+      ].filter(Boolean).join('\n');
+
+      item.baseCalculo = base;
+      item.aliquota = aliquota;
+      item.valorITBI = itbi;
+      item.status = 'guia';
+      item.updatedAt = agora.toISOString();
+      item.guiaInformacoes = {
+        texto: textoGuia,
+        emitidaEm: agora.toISOString(),
+        valorDeclarado: item.valorTransacao,
+        valorATributar: base,
+        aliquota,
+        valorITBI: itbi,
+        observacaoPrefeitura: obs
+      };
+      item.historico = item.historico || [];
+      item.historico.push({
+        data: agora.toISOString(),
+        evento: `Guia de Informações emitida — ITBI ${formatMoney(itbi)} (Valor a Tributar ${formatMoney(base)} × ${(aliquota * 100).toFixed(2)}%)`,
+        status: 'guia'
+      });
+
+      item.cnd = cnd;
+      item.documentos = item.documentos || [];
+      const anexos = [['anexoGuiaInput', 'guia_anexada', 'Guia oficial anexada: '], ['cndArquivo', 'cnd', 'CND anexada: ']];
+      for (const [campo, tipo, evento] of anexos) {
+        const file = document.getElementById(campo).files[0];
+        if (!file) continue;
+        if (file.size > 10 * 1024 * 1024) {
+          toast(`${file.name} excede 10 MB`, 'error');
+          return;
+        }
+        item.documentos.push({ name: file.name, size: file.size, type: file.type, dataUrl: await lerArquivo(file), tipo });
+        item.historico.push({ data: new Date().toISOString(), evento: evento + file.name, status: 'guia' });
+      }
+
+      saveSolicitacoes(list);
+      closeModal();
+      renderPrefeitura();
+      renderCartorio();
+      updateHomeStats();
+      toast('Guia de Informações gerada! ITBI: ' + formatMoney(itbi), 'success');
+      setTimeout(() => openDetalhe(id), 400);
+    }
+
+    function imprimirGuiaInformacoes(id) {
+      const item = loadSolicitacoes().find(s => s.id === id);
+      if (!item || !item.guiaInformacoes) return;
+      const g = item.guiaInformacoes;
+      const esc = (s) => String(s || '—').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      const dataEmissao = new Date(g.emitidaEm).toLocaleString('pt-BR');
+      const aliquotaPct = ((g.aliquota || 0.02) * 100).toFixed(2);
+
+      const html = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Guia de Informações — ${esc(item.protocolo)}</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+      color: #1a1a1a;
+      background: #e5e7eb;
+      padding: 24px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .page {
+      max-width: 210mm;
+      margin: 0 auto;
+      background: #fff;
+      padding: 18mm 16mm 14mm;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.12);
+    }
+    .toolbar {
+      max-width: 210mm;
+      margin: 0 auto 16px;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .toolbar button {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 12px 22px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn-print { background: #0f4c81; color: #fff; }
+    .btn-print:hover { background: #0a3559; }
+    .btn-close { background: #e5e7eb; color: #333; }
+
+    /* Cabeçalho */
+    .header {
+      border-bottom: 3px solid #0f4c81;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .header-left h1 {
+      font-size: 18px;
+      color: #0f4c81;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+    .header-left .org {
+      font-size: 11px;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .header-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .protocolo-box {
+      background: #0f4c81;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.02em;
+    }
+    .protocolo-box span {
+      display: block;
+      font-size: 10px;
+      font-weight: 500;
+      opacity: 0.85;
+      margin-bottom: 2px;
+    }
+    .data-emissao {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 6px;
+    }
+
+    /* Seções */
+    .section {
+      margin-bottom: 16px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .section-title {
+      background: #f1f5f9;
+      color: #0f4c81;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 8px 12px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .section-body { padding: 4px 0; }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .row:last-child { border-bottom: none; }
+    .row.full { grid-template-columns: 1fr; }
+    .cell {
+      padding: 8px 12px;
+    }
+    .cell + .cell { border-left: 1px solid #f1f5f9; }
+    .label {
+      font-size: 10px;
+      font-weight: 600;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 2px;
+    }
+    .value {
+      font-size: 13px;
+      font-weight: 600;
+      color: #0f172a;
+      word-break: break-word;
+    }
+    .value.muted { font-weight: 500; color: #475569; }
+
+    /* Box de valores */
+    .valores {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 18px 0;
+    }
+    .valor-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 10px;
+      text-align: center;
+      background: #f8fafc;
+    }
+    .valor-card.destaque {
+      background: #0f4c81;
+      border-color: #0f4c81;
+      color: #fff;
+    }
+    .valor-card .vl {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      opacity: 0.75;
+      margin-bottom: 4px;
+    }
+    .valor-card.destaque .vl { opacity: 0.9; }
+    .valor-card .vv {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .valor-card.destaque .vv { font-size: 17px; }
+
+    .obs-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 4px;
+      font-size: 12px;
+      color: #78350f;
+    }
+
+    .status-bar {
+      margin-top: 18px;
+      padding: 10px 14px;
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e40af;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .footer {
+      margin-top: 22px;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 10px;
+      color: #94a3b8;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .page { box-shadow: none; max-width: none; padding: 12mm 12mm 10mm; }
+      .toolbar { display: none !important; }
+      .section { break-inside: avoid; }
+      .valores { break-inside: avoid; }
+    }
+    @page { size: A4; margin: 12mm; }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button class="btn-print" onclick="window.print()">Imprimir / Salvar como PDF</button>
+    <button class="btn-close" onclick="window.close()">Fechar</button>
+  </div>
+
+  <div class="page">
+    <div class="header">
+      <div class="header-left">
+        <h1>Guia de Informações — ITBI</h1>
+        <div class="org">Imposto sobre Transmissão de Bens Imóveis · Integração Cartório × Prefeitura</div>
+      </div>
+      <div class="header-right">
+        <div class="protocolo-box">
+          <span>Protocolo</span>
+          ${esc(item.protocolo)}
+        </div>
+        <div class="data-emissao">Emitida em ${esc(dataEmissao)}</div>
+      </div>
+    </div>
+
+    <!-- Cartório -->
+    <div class="section">
+      <div class="section-title">1. Dados do Cartório</div>
+      <div class="section-body">
+        <div class="row">
+          <div class="cell">
+            <div class="label">Cartório</div>
+            <div class="value">${esc(item.cartorio)}</div>
+          </div>
+          <div class="cell">
+            <div class="label">Responsável / Escrevente</div>
+            <div class="value">${esc(item.responsavel)}</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="cell">
+            <div class="label">E-mail para retorno</div>
+            <div class="value muted">${esc(item.email)}</div>
+          </div>
+          <div class="cell">
+            <div class="label">Telefone</div>
+            <div class="value muted">${esc(item.telefone || '—')}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Partes -->
+    <div class="section">
+      <div class="section-title">2. Partes da Transação</div>
+      <div class="section-body">
+        <div class="row">
+          <div class="cell">
+            <div class="label">Adquirente (Comprador)</div>
+            <div class="value">${esc(item.adquirente)}</div>
+          </div>
+          <div class="cell">
+            <div class="label">CPF / CNPJ do Adquirente</div>
+            <div class="value">${esc(item.cpfAdquirente)}</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="cell">
+            <div class="label">Transmitente (Vendedor)</div>
+            <div class="value">${esc(item.transmitente)}</div>
+          </div>
+          <div class="cell">
+            <div class="label">CPF / CNPJ do Transmitente</div>
+            <div class="value">${esc(item.cpfTransmitente)}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Imóvel -->
+    <div class="section">
+      <div class="section-title">3. Dados do Imóvel</div>
+      <div class="section-body">
+        <div class="row full">
+          <div class="cell">
+            <div class="label">Endereço completo</div>
+            <div class="value">${esc(item.endereco)}</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="cell">
+            <div class="label">Imóvel</div>
+            <div class="value">${esc(item.tipoImovel)}</div>
+          </div>
+          <div class="cell">
+            <div class="label">CIB (RFB)</div>
+            <div class="value">${esc(item.cib)}</div>
+          </div>
+        </div>
+        ${item.incra || item.cnd ? `
+        <div class="row">
+          <div class="cell">
+            <div class="label">Código INCRA</div>
+            <div class="value">${esc(item.incra)}</div>
+          </div>
+          <div class="cell">
+            <div class="label">CND do contribuinte</div>
+            <div class="value">${esc(item.cnd && textoCnd(item.cnd))}</div>
+          </div>
+        </div>` : ''}
+        <div class="row">
+          <div class="cell">
+            <div class="label">Matrícula</div>
+            <div class="value">${esc(item.matricula || 'Não informada')}</div>
+          </div>
+          <div class="cell">
+            <div class="label">Inscrição Imobiliária</div>
+            <div class="value">${esc(item.inscricao || '—')}</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="cell">
+            <div class="label">Área (${item.tipoImovel === 'RURAL' ? 'ha' : 'm²'})</div>
+            <div class="value">${esc(item.area || '—')}</div>
+          </div>
+          <div class="cell">
+            <div class="label">Tipo de Transmissão</div>
+            <div class="value">${esc(item.tipoTransmissao)}</div>
+          </div>
+        </div>
+        ${item.observacoes ? `
+        <div class="row full">
+          <div class="cell">
+            <div class="label">Dados complementares do imóvel</div>
+            <div class="value muted">${esc(item.observacoes)}</div>
+          </div>
+        </div>` : ''}
+      </div>
+    </div>
+
+    <!-- Valores -->
+    <div class="valores">
+      <div class="valor-card">
+        <div class="vl">Valor Declarado</div>
+        <div class="vv">${formatMoney(g.valorDeclarado)}</div>
+      </div>
+      <div class="valor-card">
+        <div class="vl">Valor a Tributar</div>
+        <div class="vv">${formatMoney(g.valorATributar)}</div>
+      </div>
+      <div class="valor-card">
+        <div class="vl">Alíquota</div>
+        <div class="vv">${aliquotaPct}%</div>
+      </div>
+      <div class="valor-card destaque">
+        <div class="vl">ITBI a Recolher</div>
+        <div class="vv">${formatMoney(g.valorITBI)}</div>
+      </div>
+    </div>
+
+    ${g.observacaoPrefeitura ? `
+    <div class="section">
+      <div class="section-title">Observação da Prefeitura</div>
+      <div class="section-body">
+        <div class="row full">
+          <div class="cell"><div class="obs-box">${esc(g.observacaoPrefeitura)}</div></div>
+        </div>
+      </div>
+    </div>` : ''}
+
+    <div class="status-bar">
+      Status: Guia emitida — aguardando pagamento do ITBI
+    </div>
+
+    <div class="footer">
+      Documento gerado eletronicamente pelo sistema ITBI Digital<br>
+      Protocolo <strong>${esc(item.protocolo)}</strong> · ${esc(dataEmissao)}<br>
+      Para salvar em PDF: use o botão acima ou Ctrl+P → “Salvar como PDF”
+    </div>
+  </div>
+
+  <script>
+    // Foca a janela para facilitar impressão
+    window.focus();
+  <\/script>
+</body>
+</html>`;
+
+      const w = window.open('', '_blank', 'width=820,height=1000');
+      if (!w) {
+        toast('Permita pop-ups para abrir a guia', 'error');
+        return;
+      }
+      w.document.write(html);
+      w.document.close();
+    }
+
+    function closeModal() {
+      document.getElementById('modal').classList.remove('open');
+    }
+
+    document.getElementById('modal').addEventListener('click', e => {
+      if (e.target.id === 'modal') closeModal();
+    });
+
+    // ===================== TOAST =====================
+    function toast(msg, type = '') {
+      const container = document.getElementById('toasts');
+      const el = document.createElement('div');
+      el.className = 'toast ' + type;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(10px)';
+        el.style.transition = 'all 0.3s';
+        setTimeout(() => el.remove(), 300);
+      }, 3500);
+    }
+
+    // ===================== INIT =====================
+    updateStepUI();
+    updateHomeStats();
+
+    // Sem dados de demonstração automáticos — sistema inicia vazio
+  </script>
+</body>
+</html>
