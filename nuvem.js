@@ -4,9 +4,12 @@ const sb = window.supabase.createClient(window.ITBI_CONFIG.url, window.ITBI_CONF
 const DOMINIO = '@usuario.invalid'; // o Supabase exige formato de e-mail; este domínio não existe, nada é enviado
 let perfil = null;
 let solicitacoes = [];
-let cartorios = [];
+let orgs = [];
 
-function getRole() { return perfil && perfil.papel === 'admin' ? 'prefeitura' : 'public'; }
+function getRole() { return perfil && /^(master|pref_)/.test(perfil.papel) ? 'prefeitura' : 'public'; }
+function podeContas() { return ['master', 'pref_gestor', 'cart_titular'].includes(perfil?.papel); }
+function podeEncerrar() { return ['master', 'pref_gestor'].includes(perfil?.papel); }
+function nomeOrg(id) { return orgs.find(o => o.id === id)?.nome || ''; }
 
 function paraLogin(t) {
   t = String(t || '').trim().toLowerCase();
@@ -26,10 +29,10 @@ function limpar(v) {
 function doBanco(r) {
   const d = limpar(r.dados);
   if (d.certidaoQuitacao) d.certidaoQuitacao.qrUrl = r.dados.certidaoQuitacao.qrUrl; // só a Prefeitura grava
-  return { ...d, id: r.id, protocolo: r.protocolo, status: r.status, dono: r.dono, versao: r.atualizado_em };
+  return { ...d, id: r.id, protocolo: r.protocolo, status: r.status, dono: r.dono, cartorioId: r.cartorio_id, prefeituraId: r.prefeitura_id, versao: r.atualizado_em };
 }
 function paraBanco(s) {
-  const { id, protocolo, status, dono, versao, ...dados } = s;
+  const { id, protocolo, status, dono, cartorioId, prefeituraId, versao, ...dados } = s;
   return { status, dados: limpar(dados) }; // grava já limpo: o que volta é igual ao que foi
 }
 
@@ -42,23 +45,22 @@ function falhou(erro, msg) {
 async function recarregar() {
   const [a, b] = await Promise.all([
     sb.from('solicitacoes').select('*').order('criado_em', { ascending: false }),
-    sb.from('cartorios').select('*').order('criado_em')
+    sb.from('orgs').select('*').order('nome')
   ]);
   if (a.error || b.error) falhou(a.error || b.error, 'Sem conexão com o servidor. Tente de novo.');
   solicitacoes = a.data.map(doBanco);
-  cartorios = b.data.map(r => ({ ...limpar(r.dados), id: r.id }));
+  orgs = limpar(b.data);
 }
 
 function loadSolicitacoes() { return structuredClone(solicitacoes); }
-function loadCartorios() { return structuredClone(cartorios); }
 
 // Anexo novo chega como dataUrl: sobe para o armazenamento e fica só o caminho.
-async function subirArquivos(item, dono) {
+async function subirArquivos(item, pasta) {
   const arquivos = [...(item.documentos || []), item.comprovantePagamento].filter(a => a && a.dataUrl);
   for (const a of arquivos) {
     const blob = await (await fetch(a.dataUrl)).blob();
     const ext = (a.name.match(/\.(pdf|jpe?g|png)$/i) || ['', 'pdf'])[1].toLowerCase();
-    const caminho = `${dono}/${crypto.randomUUID()}.${ext}`;
+    const caminho = `${pasta}/${crypto.randomUUID()}.${ext}`;
     const { error } = await sb.storage.from('itbi').upload(caminho, blob, { contentType: blob.type });
     if (error) falhou(error, 'Não foi possível enviar o arquivo ' + a.name + ' (PDF, JPG ou PNG até 10 MB).');
     a.path = caminho;
@@ -71,10 +73,10 @@ async function saveSolicitacoes(lista) {
   for (const item of lista) {
     const antes = solicitacoes.find(s => s.id === item.id);
     if (antes && JSON.stringify(antes) === JSON.stringify(item)) continue;
-    await subirArquivos(item, antes ? antes.dono : perfil.id);
+    await subirArquivos(item, antes ? `${antes.cartorioId}/${antes.prefeituraId}` : `${perfil.org_id}/${item.prefeituraId}`);
     const consulta = antes
       ? sb.from('solicitacoes').update(paraBanco(item)).eq('id', item.id).eq('atualizado_em', antes.versao)
-      : sb.from('solicitacoes').insert(paraBanco(item));
+      : sb.from('solicitacoes').insert({ ...paraBanco(item), prefeitura_id: item.prefeituraId });
     const { data, error } = await consulta.select();
     if (error) falhou(error, 'Não foi possível gravar. Tente de novo.');
     if (!data.length) {
@@ -86,20 +88,6 @@ async function saveSolicitacoes(lista) {
     if (antes) Object.assign(antes, structuredClone(salvo));
     else solicitacoes.unshift(structuredClone(salvo));
   }
-}
-
-async function saveCartorios(lista) {
-  const novos = lista.filter(c => !cartorios.some(x => x.id === c.id));
-  const fora = cartorios.filter(x => !lista.some(c => c.id === x.id));
-  for (const { id, ...dados } of novos) {
-    const { error } = await sb.from('cartorios').insert({ dados });
-    if (error) falhou(error, 'Não foi possível gravar o cartório.');
-  }
-  for (const c of fora) {
-    const { error } = await sb.from('cartorios').delete().eq('id', c.id);
-    if (error) falhou(error, 'Não foi possível excluir o cartório.');
-  }
-  await recarregar();
 }
 
 async function baixarArquivo(caminho, nome) {
@@ -120,13 +108,16 @@ async function abrirSessao() {
   if (p.error) return mostrarLogin('Sem conexão com o servidor. Tente de novo.');
   if (!p.data || !p.data.ativo) {
     await sb.auth.signOut({ scope: 'local' });
-    return mostrarLogin('Este acesso está bloqueado. Fale com a Prefeitura.');
+    return mostrarLogin('Este acesso está bloqueado. Fale com o administrador.');
   }
   perfil = limpar(p.data);
   await recarregar();
   document.body.classList.remove('role-public', 'role-prefeitura');
   document.body.classList.add('role-' + getRole());
-  document.getElementById('roleBadge').textContent = perfil.nome || paraNome(perfil.email);
+  document.body.classList.toggle('pode-contas', podeContas());
+  document.body.classList.toggle('master', perfil.papel === 'master');
+  document.getElementById('roleBadge').textContent = [perfil.nome || paraNome(perfil.email), nomeOrg(perfil.org_id)].filter(Boolean).join(' · ');
+  preencherSolicitante();
   document.querySelector('.hero-actions').innerHTML = getRole() === 'prefeitura'
     ? `<button class="btn btn-primary btn-lg" onclick="navigate('prefeitura')">Área da Prefeitura</button>
        <button class="btn btn-secondary btn-lg" onclick="navigate('consultar')">Consultar Protocolo</button>`
@@ -153,7 +144,7 @@ async function entrar(e) {
   });
   botao.disabled = false;
   if (error) {
-    return mostrarLogin(/banned/i.test(error.message) ? 'Este acesso está bloqueado. Fale com a Prefeitura.'
+    return mostrarLogin(/banned/i.test(error.message) ? 'Este acesso está bloqueado. Fale com o administrador.'
       : /invalid/i.test(error.message) ? 'Usuário ou senha incorretos.' : 'Não foi possível entrar. Verifique a internet.');
   }
   document.getElementById('formLogin').reset();
@@ -175,10 +166,47 @@ async function contas(acao, dados) {
   falhou(r.error, msg || 'Não foi possível falar com o servidor.');
 }
 
-const PAPEIS = { admin: 'Prefeitura', cartorio: 'Cartório', contribuinte: 'Contribuinte' };
+const PAPEIS = { master: 'Administrador master', pref_gestor: 'Prefeitura – gestor', pref_atendente: 'Prefeitura – atendente', cart_titular: 'Cartório – titular', cart_escrevente: 'Cartório – escrevente' };
+const EQUIPE = { master: Object.keys(PAPEIS), pref_gestor: ['pref_gestor', 'pref_atendente'], cart_titular: ['cart_titular', 'cart_escrevente'] };
+const tipoOrg = papel => papel.startsWith('pref_') ? 'prefeitura' : papel.startsWith('cart_') ? 'cartorio' : null;
 let listaContas = [];
 
+function opcoes(select, itens, vazio) {
+  const antes = select.value;
+  select.innerHTML = (vazio ? `<option value="">${vazio}</option>` : '') + itens.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+  if (itens.some(([v]) => v === antes)) select.value = antes;
+}
+
+// Lista de prefeituras do pedido; cartório e responsável vêm da conta.
+function preencherSolicitante() {
+  if (!perfil) return;
+  opcoes(document.getElementById('prefeituraId'), orgs.filter(o => o.tipo === 'prefeitura').map(o => [o.id, o.nome]), '— Selecione —');
+  document.getElementById('cartorio').value = nomeOrg(perfil.org_id).toUpperCase();
+  const resp = document.getElementById('responsavel');
+  if (!resp.value) resp.value = (perfil.nome || '').toUpperCase();
+}
+
+function opcoesOrg() {
+  const tipo = tipoOrg(document.getElementById('novoPapel').value);
+  document.getElementById('campoOrg').style.visibility = tipo ? '' : 'hidden';
+  opcoes(document.getElementById('novoOrg'), orgs.filter(o => o.tipo === tipo).map(o => [o.id, o.nome]), '— Selecione —');
+}
+
+async function criarOrg(e) {
+  e.preventDefault();
+  const nome = limpar(document.getElementById('orgNome').value).trim();
+  const { error } = await sb.from('orgs').insert({ tipo: document.getElementById('orgTipo').value, nome });
+  if (error) return toast(error.code === '23505' ? 'Já existe com esse nome' : 'Não foi possível cadastrar', 'error');
+  document.getElementById('formOrg').reset();
+  toast('Cadastrado. Agora crie as contas.', 'success');
+  await recarregar();
+  opcoesOrg();
+}
+
 async function renderUsuarios() {
+  await recarregar();
+  opcoes(document.getElementById('novoPapel'), EQUIPE[perfil.papel].map(p => [p, PAPEIS[p]]));
+  opcoesOrg();
   const { contas: lista } = await contas('listar');
   listaContas = lista.map(limpar);
   document.getElementById('tabelaUsuarios').innerHTML = listaContas.map(c => `
@@ -186,6 +214,7 @@ async function renderUsuarios() {
       <td><strong>${paraNome(c.email)}</strong></td>
       <td>${c.nome || '—'}</td>
       <td>${PAPEIS[c.papel]}</td>
+      <td>${nomeOrg(c.org_id) || '—'}</td>
       <td>${c.ativo ? 'Ativo' : 'Bloqueado'}</td>
       <td>${c.ultimoAcesso ? new Date(c.ultimoAcesso).toLocaleString('pt-BR') : 'Nunca'}</td>
       <td>${c.id === perfil.id || c.principal ? '—' : `
@@ -199,7 +228,9 @@ async function criarUsuario(e) {
   const v = id => document.getElementById(id).value;
   const email = paraLogin(v('novoUsuario'));
   if (!email) return toast('Informe o usuário (letras, números, ponto ou traço)', 'error');
-  await contas('criar', { email, nome: v('novoNome').trim(), senha: v('novaSenha'), papel: v('novoPapel') });
+  const papel = v('novoPapel');
+  if (perfil.papel === 'master' && tipoOrg(papel) && !v('novoOrg')) return toast('Escolha a prefeitura ou o cartório (cadastre acima)', 'error');
+  await contas('criar', { email, nome: limpar(v('novoNome')).trim(), senha: v('novaSenha'), papel, org_id: v('novoOrg') });
   document.getElementById('formUsuario').reset();
   toast('Conta criada', 'success');
   renderUsuarios();

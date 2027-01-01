@@ -82,8 +82,11 @@
     .role-badge { font-size: 0.78rem; color: rgba(255,255,255,0.85); max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .btn-sair { background: none; border: 1px solid rgba(255,255,255,0.3); color: #fff; height: 32px; padding: 0 10px; border-radius: 6px; font: inherit; font-size: 0.8rem; font-weight: 500; cursor: pointer; }
     body.role-public .nav-btn[data-role="prefeitura"] { display: none; }
-    body.role-prefeitura .nav-btn[data-view="solicitar"], body.role-prefeitura .nav-btn[data-view="cartorios"], body.role-prefeitura .nav-btn[data-view="cartorio"] { display: none; }
+    body.role-prefeitura .nav-btn[data-view="solicitar"], body.role-prefeitura .nav-btn[data-view="cartorio"] { display: none; }
     #view-usuarios table { min-width: 720px; }
+    body:not(.pode-contas) .nav-btn[data-view="usuarios"] { display: none; }
+    body:not(.master) .so-master { display: none; }
+    input[readonly] { background: var(--gray-100); color: var(--gray-600); }
     .access-gate { position: fixed; inset: 0; z-index: 250; background: var(--bg); display: flex; overflow-y: auto; padding: 16px; }
     .access-gate.hidden { display: none; }
     .access-card { margin: auto; background: var(--surface); border: 1px solid var(--gray-200); border-top: 4px solid var(--primary); border-radius: 10px; padding: 28px 24px; width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 6px; }
@@ -213,7 +216,7 @@
     tbody tr:hover td { background: var(--primary-light); }
     #tabelaConsultaProtocolos strong, #tabelaCartorio strong, #tabelaPrefeitura strong { white-space: nowrap; }
     #view-prefeitura table, #view-consultar table { min-width: 900px; }
-    #view-cartorio table, #view-cartorios table { min-width: 760px; }
+    #view-cartorio table { min-width: 760px; }
     #tabelaConsultaProtocolos td:first-child, #tabelaCartorio td:first-child, #tabelaPrefeitura td:first-child { font-family: var(--mono); font-size: 0.8rem; }
     #view-consultar :is(th, td):nth-child(4), #view-cartorio :is(th, td):nth-child(3), #view-prefeitura :is(th, td):nth-child(4) { text-align: right; white-space: nowrap; }
     td[colspan] { text-align: left !important; white-space: normal !important; font-family: inherit !important; }
@@ -288,7 +291,7 @@
   <div class="access-gate" id="accessGate">
     <form class="access-card" id="formLogin" onsubmit="entrar(event)">
       <h1>ITBI Digital</h1>
-      <p class="access-sub">Entre com o usuário e a senha fornecidos pela Prefeitura.</p>
+      <p class="access-sub">Entre com o usuário e a senha fornecidos pelo administrador.</p>
       <label for="loginUsuario">Usuário</label>
       <input type="text" id="loginUsuario" autocomplete="username" autocapitalize="none" required>
       <label for="loginSenha">Senha</label>
@@ -307,10 +310,9 @@
       <button class="nav-btn active" data-view="home">Início</button>
       <button class="nav-btn" data-view="solicitar" data-role="public">Solicitar ITBI</button>
       <button class="nav-btn" data-view="consultar" data-role="both">Consultar</button>
-      <button class="nav-btn" data-view="cartorios" data-role="public">Cadastro Cartórios</button>
       <button class="nav-btn" data-view="cartorio" data-role="public">Área Cartório</button>
       <button class="nav-btn" data-view="prefeitura" data-role="prefeitura">Área Prefeitura</button>
-      <button class="nav-btn" data-view="usuarios" data-role="prefeitura">Usuários</button>
+      <button class="nav-btn" data-view="usuarios">Usuários</button>
     </nav>
     <div class="header-right">
       <span class="role-badge" id="roleBadge"></span>
@@ -401,29 +403,20 @@
         <!-- Step 1: Cartório / Contribuinte -->
         <div class="form-step-content active" data-step="1">
           <div class="form-card">
-            <div class="form-section-title">Quem está solicitando</div>
+            <div class="form-section-title">Para qual prefeitura</div>
             <p style="color:var(--gray-500);font-size:0.9rem;margin-bottom:16px">
-              Contribuinte pode preencher direto. Cartório pode selecionar um cadastro ou informar os dados manualmente.
+              Escolha a prefeitura do município onde fica o imóvel.
             </p>
             <div class="grid">
               <div class="field full">
-                <label>Tipo de solicitante</label>
-                <select id="tipoSolicitante" onchange="onTipoSolicitanteChange()">
-                  <option value="contribuinte">CONTRIBUINTE (preencher direto)</option>
-                  <option value="cartorio">CARTÓRIO</option>
-                </select>
-              </div>
-              <div class="field full" id="wrapCartorioSelect" style="display:none">
-                <label>Cartório cadastrado (opcional)</label>
-                <select id="cartorioSelect" onchange="preencherCartorioSelecionado()">
-                  <option value="">— Selecione ou preencha manualmente abaixo —</option>
-                </select>
-                <span class="hint">Opcional. <a href="#" onclick="navigate('cartorios');return false;" style="color:var(--primary-text)">Cadastrar cartório</a></span>
+                <label for="prefeituraId">Prefeitura <span class="req">*</span></label>
+                <select id="prefeituraId"></select>
+                <span class="error-msg">Escolha a prefeitura</span>
               </div>
               <div class="field">
-                <label id="labelCartorioNome">Nome / Identificação <span class="req">*</span></label>
-                <input type="text" id="cartorio" class="upper" placeholder="SEU NOME OU NOME DO CARTÓRIO">
-                <span class="error-msg">Informe o nome</span>
+                <label>Cartório</label>
+                <input type="text" id="cartorio" class="upper" readonly>
+                <span class="error-msg">Informe o cartório</span>
               </div>
               <div class="field">
                 <label>E-mail para retorno <span class="req">*</span></label>
@@ -643,71 +636,6 @@
     </section>
 
     <!-- ========== CADASTRO DE CARTÓRIOS ========== -->
-    <section id="view-cartorios" class="panel">
-      <div class="panel-header">
-        <div>
-          <h2>Cadastro de Cartórios</h2>
-          <p>Cadastre o cartório uma única vez. Depois basta selecioná-lo nas solicitações de ITBI.</p>
-        </div>
-      </div>
-
-      <div class="form-card">
-        <div class="form-section-title">Novo Cartório</div>
-        <form id="formCartorio" onsubmit="salvarCartorio(event); return false">
-          <div class="grid">
-            <div class="field">
-              <label>Nome do Cartório <span class="req">*</span></label>
-              <input type="text" id="cadCartorioNome" placeholder="EX.: 1º CARTÓRIO DE REGISTRO DE IMÓVEIS" class="upper">
-            </div>
-            <div class="field">
-              <label>CNPJ</label>
-              <input type="text" id="cadCartorioCnpj" placeholder="00.000.000/0000-00">
-            </div>
-            <div class="field">
-              <label>E-mail para retorno <span class="req">*</span></label>
-              <input type="email" id="cadCartorioEmail" placeholder="cartorio@exemplo.com.br">
-            </div>
-            <div class="field">
-              <label>Telefone</label>
-              <input type="text" id="cadCartorioTelefone" placeholder="(00) 00000-0000">
-            </div>
-            <div class="field">
-              <label>Responsável padrão <span class="req">*</span></label>
-              <input type="text" id="cadCartorioResponsavel" placeholder="NOME DO ESCREVENTE" class="upper">
-            </div>
-            <div class="field">
-              <label>Cidade / UF</label>
-              <input type="text" id="cadCartorioCidade" placeholder="EX.: SÃO PAULO / SP" class="upper">
-            </div>
-          </div>
-          <div class="form-actions" style="border:none;padding-top:16px;margin-top:8px">
-            <div></div>
-            <button type="submit" class="btn btn-primary">Salvar Cartório</button>
-          </div>
-        </form>
-      </div>
-
-      <div class="panel-header" style="margin-top:32px">
-        <div>
-          <h2 style="font-size:1.15rem">Cartórios cadastrados</h2>
-        </div>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Nome</th>
-              <th>E-mail</th>
-              <th>Responsável</th>
-              <th>Telefone</th>
-              <th>Cidade</th>
-              <th>Ações</th>
-            </tr>
-          </thead>
-          <tbody id="tabelaCartorios"></tbody>
-        </table>
-      </div>
-    </section>
 
     <!-- ========== ÁREA CARTÓRIO ========== -->
     <section id="view-cartorio" class="panel">
@@ -814,8 +742,20 @@
       <div class="panel-header">
         <div>
           <h2>Usuários</h2>
-          <p>Crie os acessos da Prefeitura, dos cartórios e dos contribuintes.</p>
+          <p>Crie e bloqueie os acessos.</p>
         </div>
+      </div>
+      <div class="form-card so-master">
+        <div class="form-section-title">Nova prefeitura ou cartório</div>
+        <form id="formOrg" onsubmit="criarOrg(event)">
+          <div class="grid">
+            <div class="field"><label for="orgTipo">Tipo</label>
+              <select id="orgTipo"><option value="prefeitura">Prefeitura</option><option value="cartorio">Cartório</option></select>
+            </div>
+            <div class="field"><label for="orgNome">Nome</label><input type="text" id="orgNome" data-livre autocomplete="off" minlength="2" maxlength="120" required></div>
+          </div>
+          <div class="form-actions" style="justify-content:flex-end"><button type="submit" class="btn btn-primary">Cadastrar</button></div>
+        </form>
       </div>
       <div class="form-card">
         <div class="form-section-title">Nova conta</div>
@@ -825,11 +765,10 @@
             <div class="field"><label for="novoNome">Nome</label><input type="text" id="novoNome"></div>
             <div class="field"><label for="novaSenha">Senha (mínimo 8 caracteres)</label><input type="password" id="novaSenha" minlength="8" autocomplete="new-password" required></div>
             <div class="field"><label for="novoPapel">Tipo de conta</label>
-              <select id="novoPapel">
-                <option value="cartorio">Cartório</option>
-                <option value="contribuinte">Contribuinte</option>
-                <option value="admin">Prefeitura (administrador)</option>
-              </select>
+              <select id="novoPapel" onchange="opcoesOrg()"></select>
+            </div>
+            <div class="field so-master" id="campoOrg"><label for="novoOrg">Prefeitura / cartório</label>
+              <select id="novoOrg"></select>
             </div>
           </div>
           <div class="form-actions" style="justify-content:flex-end"><button type="submit" class="btn btn-primary">Criar conta</button></div>
@@ -837,7 +776,7 @@
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Usuário</th><th>Nome</th><th>Tipo</th><th>Situação</th><th>Último acesso</th><th>Ações</th></tr></thead>
+          <thead><tr><th>Usuário</th><th>Nome</th><th>Tipo</th><th>Órgão</th><th>Situação</th><th>Último acesso</th><th>Ações</th></tr></thead>
           <tbody id="tabelaUsuarios"></tbody>
         </table>
       </div>
@@ -869,7 +808,6 @@
   <script>
     // ===================== STATE & STORAGE =====================
     const STORAGE_KEY = 'itbi_digital_solicitacoes';
-    const STORAGE_CARTORIOS = 'itbi_digital_cartorios';
     let currentStep = 1;
     const TOTAL_STEPS = 6;
     let uploadedFiles = [];
@@ -889,7 +827,8 @@
     function navigate(view) {
       if (!perfil) return;
       const admin = getRole() === 'prefeitura';
-      if (admin ? ['solicitar', 'cartorios', 'cartorio'].includes(view) : ['prefeitura', 'usuarios'].includes(view)) return;
+      if (admin ? ['solicitar', 'cartorio'].includes(view) : view === 'prefeitura') return;
+      if (view === 'usuarios' && !podeContas()) return;
 
       document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -903,18 +842,16 @@
       if (view === 'home') updateHomeStats();
       if (view === 'cartorio') renderCartorio();
       if (view === 'prefeitura') renderPrefeitura();
-      if (view === 'cartorios') renderCartorios();
       if (view === 'consultar') renderListaProtocolos();
       if (view === 'solicitar') {
         resetForm();
-        popularSelectCartorios();
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (view === 'usuarios') renderUsuarios();
       else if (view !== 'solicitar') {
         // mostra o que já tem e atualiza com o servidor
         recarregar().then(() => {
-          ({ home: updateHomeStats, cartorio: renderCartorio, prefeitura: renderPrefeitura, cartorios: renderCartorios, consultar: renderListaProtocolos })[view]?.();
+          ({ home: updateHomeStats, cartorio: renderCartorio, prefeitura: renderPrefeitura, consultar: renderListaProtocolos })[view]?.();
         });
       }
     }
@@ -928,96 +865,6 @@
     });
 
     // ===================== CADASTRO DE CARTÓRIOS =====================
-    async function salvarCartorio(e) {
-      e.preventDefault();
-      const nome = document.getElementById('cadCartorioNome').value.trim();
-      const email = document.getElementById('cadCartorioEmail').value.trim();
-      const responsavel = document.getElementById('cadCartorioResponsavel').value.trim();
-      if (!nome || !responsavel || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        toast('Informe nome, e-mail válido e responsável', 'error');
-        return false;
-      }
-      const list = loadCartorios();
-      if (list.some(c => c.nome.toLowerCase() === nome.toLowerCase())) {
-        toast('Já existe um cartório com esse nome', 'error');
-        return false;
-      }
-      const cartorio = {
-        id: Date.now().toString(),
-        nome,
-        cnpj: document.getElementById('cadCartorioCnpj').value.trim(),
-        email,
-        telefone: document.getElementById('cadCartorioTelefone').value.trim(),
-        responsavel,
-        cidade: document.getElementById('cadCartorioCidade').value.trim(),
-        createdAt: new Date().toISOString()
-      };
-      list.push(cartorio);
-      await saveCartorios(list);
-      document.getElementById('formCartorio').reset();
-      renderCartorios();
-      toast('Cartório cadastrado com sucesso!', 'success');
-      return false;
-    }
-
-    function renderCartorios() {
-      const list = loadCartorios();
-      const tbody = document.getElementById('tabelaCartorios');
-      if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state">Nenhum cartório cadastrado ainda.<br>Use o formulário acima para cadastrar o primeiro.</div></td></tr>`;
-        return;
-      }
-      tbody.innerHTML = list.map(c => `
-        <tr>
-          <td><strong>${c.nome}</strong></td>
-          <td>${c.email}</td>
-          <td>${c.responsavel}</td>
-          <td>${c.telefone || '—'}</td>
-          <td>${c.cidade || '—'}</td>
-          <td>
-            <button class="btn btn-sm btn-secondary" style="color:var(--danger)" onclick="removerCartorio('${c.id}')">Excluir</button>
-          </td>
-        </tr>
-      `).join('');
-    }
-
-    async function removerCartorio(id) {
-      if (!confirm('Excluir este cartório do cadastro?')) return;
-      await saveCartorios(loadCartorios().filter(c => c.id !== id));
-      renderCartorios();
-      toast('Cartório removido', 'success');
-    }
-
-    function popularSelectCartorios() {
-      const select = document.getElementById('cartorioSelect');
-      if (!select) return;
-      const list = loadCartorios();
-      select.innerHTML = '<option value="">— Selecione o cartório —</option>' +
-        list.map(c => `<option value="${c.id}">${c.nome}</option>`).join('');
-    }
-
-    function preencherCartorioSelecionado() {
-      const id = document.getElementById('cartorioSelect').value;
-      const c = loadCartorios().find(x => x.id === id);
-      if (!c) return;
-      document.getElementById('cartorio').value = c.nome || '';
-      document.getElementById('email').value = c.email || '';
-      document.getElementById('responsavel').value = c.responsavel || '';
-      document.getElementById('telefone').value = c.telefone || '';
-    }
-
-    function onTipoSolicitanteChange() {
-      const tipo = document.getElementById('tipoSolicitante')?.value || 'contribuinte';
-      const wrap = document.getElementById('wrapCartorioSelect');
-      const label = document.getElementById('labelCartorioNome');
-      if (wrap) wrap.style.display = tipo === 'cartorio' ? 'flex' : 'none';
-      if (label) label.innerHTML = (tipo === 'cartorio' ? 'Nome do Cartório' : 'Nome do Contribuinte / Solicitante') + ' <span class="req">*</span>';
-      if (tipo === 'contribuinte') {
-        const sel = document.getElementById('cartorioSelect');
-        if (sel) sel.value = '';
-      }
-    }
-
     function onTipoImovelChange() {
       const rural = document.getElementById('tipoImovel').value === 'RURAL';
       document.getElementById('wrapIncra').style.display = rural ? '' : 'none';
@@ -1179,7 +1026,8 @@
         const cartorio = document.getElementById('cartorio');
         [[email, !email.value.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)],
          [resp, !resp.value.trim()],
-         [cartorio, !cartorio.value.trim()]].forEach(([el, bad]) => {
+         [cartorio, !cartorio.value.trim()],
+         [document.getElementById('prefeituraId'), !document.getElementById('prefeituraId').value]].forEach(([el, bad]) => {
           const field = el.closest('.field');
           if (bad) {
             field.classList.add('has-error');
@@ -1351,6 +1199,7 @@
         status: 'enviado',
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
+        prefeituraId: document.getElementById('prefeituraId').value,
         cartorio: document.getElementById('cartorio').value.trim().toUpperCase(),
         email: document.getElementById('email').value.trim(),
         solicitanteEmail: document.getElementById('email').value.trim().toLowerCase(),
@@ -1430,9 +1279,7 @@
       document.getElementById('fileList').innerHTML = '';
       document.querySelectorAll('.field').forEach(f => f.classList.remove('has-error'));
       document.querySelectorAll('input, select').forEach(el => el.classList.remove('error'));
-      const tipo = document.getElementById('tipoSolicitante');
-      if (tipo) tipo.value = 'contribuinte';
-      onTipoSolicitanteChange();
+      preencherSolicitante();
       onTipoImovelChange();
       updateStepUI();
     }
@@ -1551,7 +1398,7 @@
         return `
           <div class="timeline-item ${isLast ? 'current' : 'done'}">
             <div class="event">${h.evento}</div>
-            <div class="time">${d.toLocaleString('pt-BR')}</div>
+            <div class="time">${d.toLocaleString('pt-BR')}${h.por ? ' · ' + h.por : ''}</div>
           </div>
         `;
       }).join('');
@@ -1566,6 +1413,7 @@
             <span class="status ${cls}">${label}</span>
           </div>
           <div class="detail-grid">
+            <div class="detail-item"><div class="label">Prefeitura</div><div class="value">${item.prefeitura || '—'}</div></div>
             <div class="detail-item"><div class="label">Cartório</div><div class="value">${item.cartorio}</div></div>
             <div class="detail-item"><div class="label">Adquirente</div><div class="value">${item.adquirente}</div></div>
             <div class="detail-item"><div class="label">Transmitente</div><div class="value">${item.transmitente}</div></div>
@@ -1589,7 +1437,7 @@
                   <div class="file-icon" style="${d.tipo === 'guia_anexada' ? 'background:var(--info-bg);color:var(--info-text)' : (d.tipo === 'doc_solicitado' ? 'background:var(--docs-bg);color:var(--docs-text)' : (d.tipo === 'comprovante_pagamento' ? 'background:var(--success-bg);color:var(--success)' : ''))}">${d.tipo === 'guia_anexada' || d.tipo === 'comprovante_pagamento' || d.tipo === 'doc_solicitado' ? 'DOC' : (d.name || '').split('.').pop().toUpperCase().slice(0,3)}</div>
                   <div>
                     <div style="font-weight:600">${d.tipo === 'guia_anexada' ? 'Guia oficial anexada' : (d.tipo === 'doc_solicitado' ? 'Doc. solicitado — ' + d.name : d.tipo === 'cnd' ? 'CND do contribuinte — ' + d.name : (d.tipo === 'comprovante_pagamento' ? 'Guia paga / comprovante' : d.name))}</div>
-                    <div style="font-size:0.75rem;color:${d.tipo === 'guia_anexada' ? 'var(--info-text)' : (d.tipo === 'doc_solicitado' ? 'var(--docs-text)' : (d.tipo === 'comprovante_pagamento' ? 'var(--success)' : 'var(--gray-400)'))}">${d.tipo === 'guia_anexada' ? 'Anexada pela Prefeitura — disponível para download' : (d.tipo === 'doc_solicitado' ? 'Enviado pelo cartório/contribuinte' : (d.tipo === 'comprovante_pagamento' ? 'Comprovante de pagamento' : (d.size ? (d.size/1024).toFixed(1) + ' KB' : '')))}</div>
+                    <div style="font-size:0.75rem;color:${d.tipo === 'guia_anexada' ? 'var(--info-text)' : (d.tipo === 'doc_solicitado' ? 'var(--docs-text)' : (d.tipo === 'comprovante_pagamento' ? 'var(--success)' : 'var(--gray-400)'))}">${d.tipo === 'guia_anexada' ? 'Anexada pela Prefeitura — disponível para download' : (d.tipo === 'doc_solicitado' ? 'Enviado pelo cartório' : (d.tipo === 'comprovante_pagamento' ? 'Comprovante de pagamento' : (d.size ? (d.size/1024).toFixed(1) + ' KB' : '')))}</div>
                   </div>
                   ${d.path ? `<button class="btn btn-sm btn-outline" onclick="downloadDocByIndex('${item.id}', ${i})">Baixar</button>` : '<span style="font-size:0.75rem;color:var(--gray-400)">Sem arquivo</span>'}
                 </div>
@@ -1772,7 +1620,7 @@
         const d = new Date(s.createdAt);
         return `
           <tr>
-            <td><strong>${s.protocolo}</strong></td>
+            <td><strong>${s.protocolo}</strong>${perfil.papel === 'master' ? `<br><small>${s.prefeitura}</small>` : ''}</td>
             <td>${s.cartorio}</td>
             <td>${s.adquirente}</td>
             <td>${formatMoney(s.valorTransacao)}</td>
@@ -1842,7 +1690,7 @@
 
     function enviarDocsExtras(id) {
       if (getRole() === 'prefeitura') {
-        toast('Apenas cartório/contribuinte envia os documentos', 'error');
+        toast('Apenas o cartório envia os documentos', 'error');
         return;
       }
       const own = loadSolicitacoes().find(s => String(s.id) === String(id));
@@ -1994,7 +1842,7 @@
             </div>
           </div>
           <div class="form-card" style="margin-top:16px">
-            <div class="form-section-title" style="color:var(--docs-text)">Solicitar documentos ao cartório/contribuinte</div>
+            <div class="form-section-title" style="color:var(--docs-text)">Solicitar documentos ao cartório</div>
             <div class="field">
               <label>Quais documentos devem ser enviados? <span class="req">*</span></label>
               <textarea id="docsPedido" class="upper" placeholder="EX.: 1) CÓPIA DA MATRÍCULA ATUALIZADA&#10;2) CONTRATO DE COMPRA E VENDA ASSINADO&#10;3) DOCUMENTO DE IDENTIDADE DAS PARTES" style="min-height:100px">${item.docsSolicitados || ''}</textarea>
@@ -2016,7 +1864,7 @@
             </div>
             ${!temComp && !jaQuitado ? `
               <p style="font-size:0.9rem;color:var(--gray-600);margin-bottom:8px">
-                O cartório/contribuinte deve baixar a guia, pagar e enviar o comprovante. Depois você poderá gerar a certidão de quitação.
+                O cartório deve baixar a guia, pagar e enviar o comprovante. Depois você poderá gerar a certidão de quitação.
               </p>
             ` : ''}
             ${temComp && !jaQuitado ? `
@@ -2060,10 +1908,10 @@
         actions.push(`<button class="btn btn-secondary" onclick="atualizarStatus('${id}','analise')">Voltar para Análise</button>`);
       }
       if ((item.status === 'calculado' || item.status === 'guia' || item.status === 'comprovante_pago') && (item.comprovantePagamento || item.certidaoQuitacao)) {
-        actions.push(`<button class="btn btn-success" onclick="concluirComGuiaPaga('${id}')">✓ Gerar Certidão de Quitação e Concluir</button>`);
+        if (podeEncerrar()) actions.push(`<button class="btn btn-success" onclick="concluirComGuiaPaga('${id}')">✓ Gerar Certidão de Quitação e Concluir</button>`);
       }
       if (item.status !== 'concluido' && item.status !== 'cancelado') {
-        actions.push(`<button class="btn btn-secondary" style="color:var(--danger)" onclick="atualizarStatus('${id}','cancelado')">Cancelar</button>`);
+        if (podeEncerrar()) actions.push(`<button class="btn btn-secondary" style="color:var(--danger)" onclick="atualizarStatus('${id}','cancelado')">Cancelar</button>`);
       }
       actions.push(`<button class="btn btn-secondary" onclick="closeModal()">Fechar</button>`);
       document.getElementById('modalFooter').innerHTML = actions.join('');
@@ -2085,7 +1933,7 @@
 
     function enviarComprovantePagamento(id) {
       if (getRole() === 'prefeitura') {
-        toast('Apenas cartório/contribuinte envia o comprovante', 'error');
+        toast('Apenas o cartório envia o comprovante', 'error');
         return;
       }
       // Só o dono da solicitação
@@ -2186,7 +2034,7 @@
       }
 
       if (!item.comprovantePagamento) {
-        toast('Aguarde o envio do comprovante pelo cartório/contribuinte', 'error');
+        toast('Aguarde o envio do comprovante pelo cartório', 'error');
         return;
       }
 
@@ -2411,6 +2259,7 @@
         'Protocolo: ' + item.protocolo,
         'Data de emissão: ' + dataStr,
         '--------------------------------',
+        'PREFEITURA: ' + (item.prefeitura || ''),
         'CARTÓRIO: ' + (item.cartorio || ''),
         'Responsável: ' + (item.responsavel || ''),
         'E-mail: ' + (item.email || ''),
@@ -2744,6 +2593,12 @@
     <div class="section">
       <div class="section-title">1. Dados do Cartório</div>
       <div class="section-body">
+        <div class="row">
+          <div class="cell">
+            <div class="label">Prefeitura</div>
+            <div class="value">${esc(item.prefeitura)}</div>
+          </div>
+        </div>
         <div class="row">
           <div class="cell">
             <div class="label">Cartório</div>
