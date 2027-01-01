@@ -79,6 +79,20 @@
     .nav-btn:hover { color: #fff; background: rgba(255,255,255,0.07); }
     .nav-btn.active { color: #fff; border-bottom-color: #fff; font-weight: 600; }
     .header-right { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .role-badge { font-size: 0.78rem; color: rgba(255,255,255,0.85); max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .btn-sair { background: none; border: 1px solid rgba(255,255,255,0.3); color: #fff; height: 32px; padding: 0 10px; border-radius: 6px; font: inherit; font-size: 0.8rem; font-weight: 500; cursor: pointer; }
+    body.role-public .nav-btn[data-role="prefeitura"] { display: none; }
+    body.role-prefeitura .nav-btn[data-view="solicitar"], body.role-prefeitura .nav-btn[data-view="cartorios"], body.role-prefeitura .nav-btn[data-view="cartorio"] { display: none; }
+    #view-usuarios table { min-width: 720px; }
+    .access-gate { position: fixed; inset: 0; z-index: 250; background: var(--bg); display: flex; overflow-y: auto; padding: 16px; }
+    .access-gate.hidden { display: none; }
+    .access-card { margin: auto; background: var(--surface); border: 1px solid var(--gray-200); border-top: 4px solid var(--primary); border-radius: 10px; padding: 28px 24px; width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 6px; }
+    .access-card h1 { font-size: 1.5rem; font-weight: 700; color: var(--gray-900); }
+    .access-sub { color: var(--gray-500); margin-bottom: 12px; }
+    .access-card input { margin-bottom: 8px; }
+    .access-error { color: var(--danger); font-size: 0.85rem; display: none; }
+    .access-error.show { display: block; }
+
     .main { max-width: 1280px; margin: 0 auto; padding: 24px 24px 48px; }
 
     /* Início */
@@ -258,6 +272,7 @@
     @media (max-width: 600px) {
       .header { padding: 0 12px; }
       .main { padding: 16px 12px 40px; }
+      .role-badge { display: none; }
       .form-card { padding: 14px; }
       .steps { grid-template-columns: 1fr; }
       .form-actions { flex-direction: column; }
@@ -270,6 +285,19 @@
   </style>
 </head>
 <body>
+  <div class="access-gate" id="accessGate">
+    <form class="access-card" id="formLogin" onsubmit="entrar(event)">
+      <h1>ITBI Digital</h1>
+      <p class="access-sub">Entre com o usuário e a senha fornecidos pela Prefeitura.</p>
+      <label for="loginUsuario">Usuário</label>
+      <input type="text" id="loginUsuario" autocomplete="username" autocapitalize="none" required>
+      <label for="loginSenha">Senha</label>
+      <input type="password" id="loginSenha" autocomplete="current-password" required>
+      <div class="access-error" id="loginErro" role="alert"></div>
+      <button type="submit" class="btn btn-primary" id="btnEntrar">Entrar</button>
+    </form>
+  </div>
+
   <header class="header">
     <div class="logo">
       <div class="logo-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></div>
@@ -282,8 +310,12 @@
       <button class="nav-btn" data-view="cartorios" data-role="public">Cadastro Cartórios</button>
       <button class="nav-btn" data-view="cartorio" data-role="public">Área Cartório</button>
       <button class="nav-btn" data-view="prefeitura" data-role="prefeitura">Área Prefeitura</button>
+      <button class="nav-btn" data-view="usuarios" data-role="prefeitura">Usuários</button>
     </nav>
     <div class="header-right">
+      <span class="role-badge" id="roleBadge"></span>
+      <button type="button" class="btn-sair" onclick="abrirSenha()">Senha</button>
+      <button type="button" class="btn-sair" onclick="sair()">Sair</button>
       <button class="mobile-nav-toggle" id="mobileToggle" aria-label="Abrir menu">☰</button>
     </div>
   </header>
@@ -352,7 +384,7 @@
       <div class="panel-header">
         <div>
           <h2>Nova Solicitação de ITBI</h2>
-          <p>Preencha todas as etapas. Os dados ficam salvos localmente nesta demonstração.</p>
+          <p>Preencha todas as etapas. Os campos com * são obrigatórios.</p>
         </div>
       </div>
 
@@ -529,7 +561,7 @@
           <div class="form-card">
             <div class="form-section-title">Documentos</div>
             <p style="color:var(--gray-500);font-size:0.9rem;margin-bottom:16px">
-              Arraste os arquivos ou clique para selecionar. Aceitos: PDF, JPG, PNG (máx. 10 MB cada). Nesta demonstração os arquivos não são enviados a um servidor.
+              Arraste os arquivos ou clique para selecionar. Aceitos: PDF, JPG, PNG (máx. 10 MB cada). 
             </p>
             <div class="info-box" id="docsNecessarios" style="margin:0 0 16px"></div>
             <div class="upload-area" id="uploadArea">
@@ -621,7 +653,7 @@
 
       <div class="form-card">
         <div class="form-section-title">Novo Cartório</div>
-        <form id="formCartorio" onsubmit="return salvarCartorio(event)">
+        <form id="formCartorio" onsubmit="salvarCartorio(event); return false">
           <div class="grid">
             <div class="field">
               <label>Nome do Cartório <span class="req">*</span></label>
@@ -778,11 +810,43 @@
         </table>
       </div>
     </section>
+    <section id="view-usuarios" class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Usuários</h2>
+          <p>Crie os acessos da Prefeitura, dos cartórios e dos contribuintes.</p>
+        </div>
+      </div>
+      <div class="form-card">
+        <div class="form-section-title">Nova conta</div>
+        <form id="formUsuario" onsubmit="criarUsuario(event)">
+          <div class="grid">
+            <div class="field"><label for="novoUsuario">Usuário</label><input type="text" id="novoUsuario" data-livre autocapitalize="none" autocomplete="off" required></div>
+            <div class="field"><label for="novoNome">Nome</label><input type="text" id="novoNome"></div>
+            <div class="field"><label for="novaSenha">Senha (mínimo 8 caracteres)</label><input type="password" id="novaSenha" minlength="8" autocomplete="new-password" required></div>
+            <div class="field"><label for="novoPapel">Tipo de conta</label>
+              <select id="novoPapel">
+                <option value="cartorio">Cartório</option>
+                <option value="contribuinte">Contribuinte</option>
+                <option value="admin">Prefeitura (administrador)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-actions" style="justify-content:flex-end"><button type="submit" class="btn btn-primary">Criar conta</button></div>
+        </form>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Usuário</th><th>Nome</th><th>Tipo</th><th>Situação</th><th>Último acesso</th><th>Ações</th></tr></thead>
+          <tbody id="tabelaUsuarios"></tbody>
+        </table>
+      </div>
+    </section>
   </main>
 
   <footer>
     ITBI Digital — Integração Cartório × Prefeitura<br>
-    <strong>Protótipo profissional</strong> · Desenvolvedor: AM Santos · Dados salvos apenas neste navegador (localStorage)
+    <strong>Protótipo profissional</strong> · Desenvolvedor: AM Santos · Acesso restrito a usuários cadastrados
   </footer>
 
   <!-- Modal de detalhes / análise -->
@@ -799,11 +863,10 @@
 
   <div class="toast-container" id="toasts"></div>
 
+  <script src="supabase.js"></script>
+  <script src="config.js"></script>
+  <script src="nuvem.js"></script>
   <script>
-    // ===================== PERFIL (sem login: vale a área aberta) =====================
-    let perfilAtual = 'public';
-    function getRole() { return perfilAtual; }
-
     // ===================== STATE & STORAGE =====================
     const STORAGE_KEY = 'itbi_digital_solicitacoes';
     const STORAGE_CARTORIOS = 'itbi_digital_cartorios';
@@ -811,36 +874,6 @@
     const TOTAL_STEPS = 6;
     let uploadedFiles = [];
     let currentEditId = null;
-
-    function loadSolicitacoes() {
-      try {
-        let list = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-        // Migração: se tem comprovante mas status ainda é guia, corrige
-        let changed = false;
-        list = list.map(s => {
-          if (s.comprovantePagamento && (s.status === 'guia' || s.status === 'calculado')) {
-            changed = true;
-            return { ...s, status: 'comprovante_pago' };
-          }
-          return s;
-        });
-        if (changed) {
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
-        }
-        return list;
-      } catch {
-        return [];
-      }
-    }
-
-    function saveSolicitacoes(list) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-      } catch (e) {
-        toast('Não foi possível salvar: armazenamento do navegador cheio. Use anexos menores.', 'error');
-        throw e;
-      }
-    }
 
     function findSolicitacaoIndex(list, id) {
       const sid = String(id);
@@ -852,31 +885,11 @@
       return list.find(s => String(s.id) === sid);
     }
 
-    function loadCartorios() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_CARTORIOS)) || [];
-      } catch {
-        return [];
-      }
-    }
-
-    function saveCartorios(list) {
-      localStorage.setItem(STORAGE_CARTORIOS, JSON.stringify(list));
-    }
-
-    function generateProtocolo() {
-      const year = new Date().getFullYear();
-      const usados = new Set(loadSolicitacoes().map(s => s.protocolo));
-      let protocolo;
-      do {
-        protocolo = `ITBI-${year}-${String(Math.floor(Math.random() * 999999) + 1).padStart(6, '0')}`;
-      } while (usados.has(protocolo));
-      return protocolo;
-    }
-
     // ===================== NAVIGATION =====================
     function navigate(view) {
-      perfilAtual = view === 'prefeitura' ? 'prefeitura' : 'public';
+      if (!perfil) return;
+      const admin = getRole() === 'prefeitura';
+      if (admin ? ['solicitar', 'cartorios', 'cartorio'].includes(view) : ['prefeitura', 'usuarios'].includes(view)) return;
 
       document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -897,6 +910,13 @@
         popularSelectCartorios();
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (view === 'usuarios') renderUsuarios();
+      else if (view !== 'solicitar') {
+        // mostra o que já tem e atualiza com o servidor
+        recarregar().then(() => {
+          ({ home: updateHomeStats, cartorio: renderCartorio, prefeitura: renderPrefeitura, cartorios: renderCartorios, consultar: renderListaProtocolos })[view]?.();
+        });
+      }
     }
 
     document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -908,7 +928,7 @@
     });
 
     // ===================== CADASTRO DE CARTÓRIOS =====================
-    function salvarCartorio(e) {
+    async function salvarCartorio(e) {
       e.preventDefault();
       const nome = document.getElementById('cadCartorioNome').value.trim();
       const email = document.getElementById('cadCartorioEmail').value.trim();
@@ -933,7 +953,7 @@
         createdAt: new Date().toISOString()
       };
       list.push(cartorio);
-      saveCartorios(list);
+      await saveCartorios(list);
       document.getElementById('formCartorio').reset();
       renderCartorios();
       toast('Cartório cadastrado com sucesso!', 'success');
@@ -961,9 +981,9 @@
       `).join('');
     }
 
-    function removerCartorio(id) {
+    async function removerCartorio(id) {
       if (!confirm('Excluir este cartório do cadastro?')) return;
-      saveCartorios(loadCartorios().filter(c => c.id !== id));
+      await saveCartorios(loadCartorios().filter(c => c.id !== id));
       renderCartorios();
       toast('Cartório removido', 'success');
     }
@@ -1120,7 +1140,7 @@
       const el = e.target;
       if (!el.matches('input, textarea')) return;
       if (el.type !== 'file' && el.type !== 'password' && /[<>]/.test(el.value)) el.value = el.value.replace(/[<>]/g, '');
-      if (el.type === 'email' || el.type === 'number' || el.type === 'file' || el.type === 'password') return;
+      if (el.hasAttribute('data-livre') || el.id === 'loginUsuario' || el.type === 'email' || el.type === 'number' || el.type === 'file' || el.type === 'password') return;
       if (el.id === 'valorTransacao' || el.id === 'modalBase' || el.id === 'modalAliquota' || el.id === 'prefSenha') return;
       if (el.id === 'cpfAdquirente' || el.id === 'cpfTransmitente' || el.id === 'telefone' || el.id === 'cadCartorioTelefone' || el.id === 'cadCartorioCnpj' || el.id === 'cadCartorioEmail' || el.id === 'email') return;
       if (el.id === 'protConsulta') return;
@@ -1282,28 +1302,9 @@
       renderFiles();
     }
 
-    function downloadDoc(dataUrl, fileName) {
-      if (!dataUrl) {
-        toast('Arquivo não disponível para download neste protótipo', 'error');
-        return;
-      }
-      const a = document.createElement('a');
-      a.href = dataUrl;
-      a.download = fileName || 'documento';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-    }
-
     function downloadDocByIndex(itemId, index) {
-      const docs = itemDocs[itemId];
-      if (!docs || !docs[index]) {
-        toast('Arquivo não disponível', 'error');
-        return;
-      }
-      const item = loadSolicitacoes().find(s => s.id === itemId);
-      const name = (item && item.documentos && item.documentos[index]) ? item.documentos[index].name : 'documento';
-      downloadDoc(docs[index], name);
+      const doc = loadSolicitacoes().find(s => s.id === itemId)?.documentos?.[index];
+      if (doc?.path) baixarArquivo(doc.path, doc.name);
     }
 
     // ===================== REVISÃO & ENVIO =====================
@@ -1346,7 +1347,7 @@
       const itbi = base * 0.02;
       return {
         id: currentEditId || Date.now().toString(),
-        protocolo: generateProtocolo(),
+        protocolo: '',
         status: 'enviado',
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
@@ -1380,15 +1381,18 @@
       };
     }
 
-    function enviarSolicitacao() {
+    async function enviarSolicitacao() {
       if (!validateStep(4)) {
         toast('Verifique os dados da transação', 'error');
         return;
       }
+      const botao = document.getElementById('btnEnviar');
+      if (botao.disabled) return;
+      botao.disabled = true;
       const data = getFormData();
       const list = loadSolicitacoes();
       list.unshift(data);
-      saveSolicitacoes(list);
+      try { await saveSolicitacoes(list); } finally { botao.disabled = false; }
 
       document.getElementById('formSolicitacao').style.display = 'none';
       document.getElementById('resultadoEnvio').style.display = 'block';
@@ -1399,7 +1403,7 @@
           <p style="color:var(--gray-600)">Protocolo gerado:</p>
           <div class="protocol">${data.protocolo}</div>
           <p style="color:var(--gray-500);font-size:0.9rem;margin-top:12px">
-            Na versão real, a Prefeitura receberá notificação por e-mail e o protocolo será gravado no banco de dados.
+            A solicitação já está disponível para a análise da Prefeitura.
           </p>
           <div style="margin-top:24px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
             <button class="btn btn-primary" onclick="navigate('consultar'); document.getElementById('protConsulta').value='${data.protocolo}'; consultarProtocolo();">
@@ -1494,7 +1498,6 @@
       }
       const input = document.getElementById('protConsulta');
       if (input) input.value = item.protocolo;
-      prepareDocsCache(item);
       const container = document.getElementById('consultaResultado');
       container.innerHTML = renderDetalhe(item, false);
       container.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1521,7 +1524,6 @@
         `;
         return;
       }
-      prepareDocsCache(item);
       container.innerHTML = renderDetalhe(item, false);
       renderListaProtocolos();
     }
@@ -1589,7 +1591,7 @@
                     <div style="font-weight:600">${d.tipo === 'guia_anexada' ? 'Guia oficial anexada' : (d.tipo === 'doc_solicitado' ? 'Doc. solicitado — ' + d.name : d.tipo === 'cnd' ? 'CND do contribuinte — ' + d.name : (d.tipo === 'comprovante_pagamento' ? 'Guia paga / comprovante' : d.name))}</div>
                     <div style="font-size:0.75rem;color:${d.tipo === 'guia_anexada' ? 'var(--info-text)' : (d.tipo === 'doc_solicitado' ? 'var(--docs-text)' : (d.tipo === 'comprovante_pagamento' ? 'var(--success)' : 'var(--gray-400)'))}">${d.tipo === 'guia_anexada' ? 'Anexada pela Prefeitura — disponível para download' : (d.tipo === 'doc_solicitado' ? 'Enviado pelo cartório/contribuinte' : (d.tipo === 'comprovante_pagamento' ? 'Comprovante de pagamento' : (d.size ? (d.size/1024).toFixed(1) + ' KB' : '')))}</div>
                   </div>
-                  ${d.dataUrl ? `<button class="btn btn-sm btn-outline" onclick="downloadDocByIndex('${item.id}', ${i})">Baixar</button>` : '<span style="font-size:0.75rem;color:var(--gray-400)">Sem arquivo</span>'}
+                  ${d.path ? `<button class="btn btn-sm btn-outline" onclick="downloadDocByIndex('${item.id}', ${i})">Baixar</button>` : '<span style="font-size:0.75rem;color:var(--gray-400)">Sem arquivo</span>'}
                 </div>
               `).join('')}
             </div>
@@ -1636,7 +1638,7 @@
                   <div style="font-weight:600">${item.comprovantePagamento.name}</div>
                   <div style="font-size:0.75rem;color:var(--success)">Enviado em ${new Date(item.comprovantePagamento.enviadoEm).toLocaleString('pt-BR')}</div>
                 </div>
-                ${item.comprovantePagamento.dataUrl ? `<button class="btn btn-sm btn-outline" onclick="downloadComprovante('${item.id}')">Baixar</button>` : ''}
+                ${item.comprovantePagamento.path ? `<button class="btn btn-sm btn-outline" onclick="downloadComprovante('${item.id}')">Baixar</button>` : ''}
               </div>
               ${item.comprovantePagamento.obs ? `<div style="margin-top:10px;font-size:0.85rem;color:var(--gray-600)"><strong>Obs.:</strong> ${item.comprovantePagamento.obs}</div>` : ''}
             </div>
@@ -1706,12 +1708,6 @@
         <div style="text-align:center;margin-top:20px"><button onclick="window.print()">Imprimir</button></div>
         </body></html>`);
       w.document.close();
-    }
-
-    // Cache de dataUrls para o onclick do botão de download
-    const itemDocs = {};
-    function prepareDocsCache(item) {
-      itemDocs[item.id] = (item.documentos || []).map(d => d.dataUrl || null);
     }
 
     // ===================== TABELAS =====================
@@ -1805,7 +1801,6 @@
         toast('Você não tem acesso a este protocolo', 'error');
         return;
       }
-      prepareDocsCache(item);
       document.getElementById('modalTitle').textContent = item.protocolo;
       document.getElementById('modalBody').classList.remove('sem-comprovante');
       document.getElementById('modalBody').innerHTML = renderDetalhe(item, false);
@@ -1813,7 +1808,7 @@
       document.getElementById('modal').classList.add('open');
     }
 
-    function solicitarDocumentos(id) {
+    async function solicitarDocumentos(id) {
       const texto = ((document.getElementById('docsPedido') || {}).value || '').trim().toUpperCase();
       if (!texto) {
         toast('Descreva quais documentos devem ser enviados', 'error');
@@ -1836,7 +1831,7 @@
         evento: 'Documentos solicitados pela Prefeitura: ' + texto.substring(0, 120) + (texto.length > 120 ? '…' : ''),
         status: 'docs'
       });
-      saveSolicitacoes(list);
+      await saveSolicitacoes(list);
       closeModal();
       renderPrefeitura();
       renderCartorio();
@@ -1876,7 +1871,7 @@
       const loaded = [];
       files.forEach(file => {
         const reader = new FileReader();
-        reader.onload = (ev) => {
+        reader.onload = async (ev) => {
           loaded.push({
             name: file.name,
             size: file.size,
@@ -1902,7 +1897,7 @@
               evento: `Documentos encaminhados (${loaded.length} arquivo(s)): ` + loaded.map(d => d.name).join(', '),
               status: 'docs_encaminhado'
             });
-            saveSolicitacoes(list);
+            await saveSolicitacoes(list);
             const check = findSolicitacao(loadSolicitacoes(), id);
             if (!check || check.status !== 'docs_encaminhado') {
               toast('Erro ao gravar envio. Tente novamente.', 'error');
@@ -1921,7 +1916,6 @@
               if (container) {
                 const item = loadSolicitacoes().find(s => String(s.id) === String(id));
                 if (item) {
-                  prepareDocsCache(item);
                   container.innerHTML = renderDetalhe(item, false);
                 }
               }
@@ -1939,7 +1933,6 @@
     function openAnalise(id) {
       const item = loadSolicitacoes().find(s => s.id === id);
       if (!item) return;
-      prepareDocsCache(item);
       document.getElementById('modalTitle').textContent = `Análise — ${item.protocolo}`;
 
       let extraHtml = '';
@@ -2036,7 +2029,7 @@
                   <div style="font-weight:600">${item.comprovantePagamento.name}</div>
                   <div style="font-size:0.75rem;color:var(--success)">Enviado em ${new Date(item.comprovantePagamento.enviadoEm).toLocaleString('pt-BR')}</div>
                 </div>
-                ${item.comprovantePagamento.dataUrl ? `<button class="btn btn-sm btn-outline" onclick="downloadComprovante('${item.id}')">Baixar comprovante</button>` : ''}
+                ${item.comprovantePagamento.path ? `<button class="btn btn-sm btn-outline" onclick="downloadComprovante('${item.id}')">Baixar comprovante</button>` : ''}
               </div>
               ${item.comprovantePagamento.obs ? `<div style="font-size:0.85rem;margin-bottom:12px;padding:10px;background:var(--surface);border-radius:6px"><strong>Obs. do pagamento:</strong> ${item.comprovantePagamento.obs}</div>` : ''}
               <div class="field">
@@ -2086,12 +2079,8 @@
     }
 
     function downloadComprovante(id) {
-      const item = loadSolicitacoes().find(s => s.id === id);
-      if (!item || !item.comprovantePagamento || !item.comprovantePagamento.dataUrl) {
-        toast('Comprovante não disponível', 'error');
-        return;
-      }
-      downloadDoc(item.comprovantePagamento.dataUrl, item.comprovantePagamento.name || 'comprovante');
+      const c = loadSolicitacoes().find(s => s.id === id)?.comprovantePagamento;
+      if (c?.path) baixarArquivo(c.path, c.name);
     }
 
     function enviarComprovantePagamento(id) {
@@ -2117,7 +2106,7 @@
       }
       const obs = ((document.getElementById('comprovanteObs_' + id) || {}).value || '').trim().toUpperCase();
       const reader = new FileReader();
-      reader.onload = (ev) => {
+      reader.onload = async (ev) => {
         const list = loadSolicitacoes();
         const idx = findSolicitacaoIndex(list, id);
         if (idx === -1) {
@@ -2140,7 +2129,7 @@
           evento: 'Comprovante de pagamento enviado — status: Comprovante Pago' + (obs ? ' — ' + obs : ''),
           status: 'comprovante_pago'
         });
-        saveSolicitacoes(list);
+        await saveSolicitacoes(list);
 
         // Confirma gravação
         const check = findSolicitacao(loadSolicitacoes(), id);
@@ -2162,7 +2151,6 @@
           if (container) {
             const item = loadSolicitacoes().find(s => String(s.id) === String(id));
             if (item) {
-              prepareDocsCache(item);
               container.innerHTML = renderDetalhe(item, false);
             }
           }
@@ -2172,7 +2160,7 @@
       reader.readAsDataURL(file);
     }
 
-    function concluirComGuiaPaga(id) {
+    async function concluirComGuiaPaga(id) {
       const list = loadSolicitacoes();
       const idx = list.findIndex(s => s.id === id);
       if (idx === -1) return;
@@ -2188,7 +2176,7 @@
           evento: 'Processo concluído — certidão de quitação já emitida',
           status: 'concluido'
         });
-        saveSolicitacoes(list);
+        await saveSolicitacoes(list);
         closeModal();
         renderPrefeitura();
         renderCartorio();
@@ -2268,7 +2256,7 @@
         status: 'concluido'
       });
 
-      saveSolicitacoes(list);
+      await saveSolicitacoes(list);
       closeModal();
       renderPrefeitura();
       renderCartorio();
@@ -2279,7 +2267,7 @@
       setTimeout(() => openDetalhe(id), 400);
     }
 
-    function atualizarStatus(id, novoStatus) {
+    async function atualizarStatus(id, novoStatus) {
       if (novoStatus === 'cancelado' && !confirm('Cancelar esta solicitação?')) return;
       const list = loadSolicitacoes();
       const idx = findSolicitacaoIndex(list, id);
@@ -2305,7 +2293,7 @@
         evento: eventos[novoStatus] || 'Status atualizado',
         status: novoStatus
       });
-      saveSolicitacoes(list);
+      await saveSolicitacoes(list);
       closeModal();
       renderPrefeitura();
       renderCartorio();
@@ -2490,7 +2478,7 @@
         item.historico.push({ data: new Date().toISOString(), evento: evento + file.name, status: 'guia' });
       }
 
-      saveSolicitacoes(list);
+      await saveSolicitacoes(list);
       closeModal();
       renderPrefeitura();
       renderCartorio();
@@ -2952,7 +2940,7 @@
 
     // ===================== INIT =====================
     updateStepUI();
-    updateHomeStats();
+    abrirSessao();
 
     // Sem dados de demonstração automáticos — sistema inicia vazio
   </script>
